@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accountable · Pipeline · Mockup C</title>
+<link rel="stylesheet" href="shared/base.css">
+<style>
+  body { height: 100vh; overflow: hidden; }
+  .app { display: grid; grid-template-columns: 72px 1fr; gap: 20px; padding: 16px; height: 100vh; }
+  .rail { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px 0; }
+  .mark { width: 36px; height: 36px; border-radius: 10px; background: var(--primary); display: grid; place-items: center; font-weight: 700; font-size: 16px; margin-bottom: 18px; }
+  .rail a { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; color: var(--ink-3); }
+  .rail a.on { background: var(--ink); color: var(--primary); }
+
+  main { min-width: 0; display: flex; flex-direction: column; min-height: 0; padding-top: 8px; }
+  .head { display: flex; align-items: flex-end; gap: 36px; margin-bottom: 18px; }
+  .head .d { font-size: 13px; color: var(--ink-3); }
+  h1 { font-size: 30px; font-weight: 600; letter-spacing: -.02em; }
+  .fig .k { font-size: 12px; color: var(--ink-3); }
+  .fig .v { font-family: var(--mono); font-size: 20px; font-weight: 500; letter-spacing: -.02em; }
+  .tools { margin-left: auto; display: flex; gap: 10px; }
+
+  .board { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+  .col { padding: 14px 10px 10px; display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow: hidden; }
+  .ch { padding: 0 4px 8px; min-height: 92px; }
+  .ch .n { display: flex; align-items: center; justify-content: space-between; }
+  .pill { height: 24px; padding: 0 10px; border-radius: 999px; display: inline-flex; align-items: center; font-size: 12.5px; font-weight: 600; }
+  .ch .c { font-family: var(--mono); font-size: 12px; color: var(--ink-3); }
+  .ch .v { font-family: var(--mono); font-size: 18px; font-weight: 500; letter-spacing: -.02em; margin-top: 10px; }
+  .ch .e { font-size: 12px; color: var(--ink-3); }
+  .ch .e b { font-family: var(--mono); font-weight: 500; color: var(--ink-2); }
+
+  .card { background: var(--bg); border-radius: 10px; padding: 11px 12px; }
+  .card .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .card .val { font-family: var(--mono); font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+  .card .pr { font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); }
+  .card .t { font-weight: 600; font-size: 13px; line-height: 1.3; margin-top: 4px; }
+  .card .o { font-size: 12px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card .d { margin-top: 8px; font-size: 11.5px; font-family: var(--mono); color: var(--ink-3); display: flex; align-items: center; gap: 6px; }
+  .card.late { background: rgba(239, 71, 111, .08); }
+  .card.late .d { color: var(--alert-ink); font-weight: 600; }
+  .card.late .d .tag { margin-left: auto; font-family: var(--sans); }
+
+  .addrow { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 10px; border-radius: 9px; color: var(--ink-3); font-size: 13px; font-weight: 500; background: var(--bg); }
+  .addrow .ico { width: 15px; height: 15px; }
+  .form { background: #fff; border-radius: 10px; padding: 10px; box-shadow: 0 0 0 2px var(--primary), 0 8px 24px rgba(7, 59, 76, .12); display: flex; flex-direction: column; gap: 6px; }
+  .fld { height: 32px; border-radius: 7px; background: var(--bg); padding: 0 10px; display: flex; align-items: center; font-size: 12.5px; color: var(--ink-3); }
+  .fld.filled { color: var(--ink); font-weight: 500; }
+  .fld.err { box-shadow: inset 0 0 0 1.5px var(--alert); }
+  .errt { font-size: 11.5px; color: var(--alert-ink); margin: -2px 2px 0; }
+  .form .row { display: flex; gap: 6px; }
+  .form .row .btn { height: 30px; font-size: 12.5px; padding: 0 10px; }
+  .form .stage { font-size: 11.5px; color: var(--ink-3); margin: 0 2px; }
+  .col > * { flex-shrink: 0; }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="rail panel" id="rail"></nav>
+  <main>
+    <div class="head" id="head"></div>
+    <div class="board" id="board"></div>
+  </main>
+</div>
+<script src="shared/data.js"></script>
+<script>
+const A = ACC, I = A.icon, t = A.openTotals;
+document.getElementById("rail").innerHTML = `<div class="mark">A</div>` +
+  A.nav.map(([k, x]) => `<a class="${k === "pipeline" ? "on" : ""}" title="${x}">${I(k)}</a>`).join("");
+document.getElementById("head").innerHTML = `
+  <div><div class="d">Drag a card to change its stage · USD</div><h1>Pipeline</h1></div>
+  <div class="fig"><div class="k">Open pipeline</div><div class="v">${A.usd(t.value)}</div></div>
+  <div class="fig"><div class="k">Expected revenue</div><div class="v">${A.usd(t.expected)}</div></div>
+  <div class="fig"><div class="k">Open deals</div><div class="v">${t.count} <span style="color:var(--alert-ink);font-size:13px;font-family:var(--sans);font-weight:600">· ${t.late} late</span></div></div>
+  <div class="tools"><div class="search" style="min-width:200px">${I("search")}Filter cards</div><button class="btn btn-primary">${I("plus")}New deal</button></div>`;
+
+const form = `<div class="form">
+  <div class="stage">New deal at Qualified · 25%</div>
+  <div class="fld filled">Annual support plan</div>
+  <div class="fld err">Organization</div><div class="errt">Choose an organization</div>
+  <div class="fld filled">$18,000</div>
+  <div class="row"><button class="btn btn-primary">Add</button><button class="btn btn-quiet">Cancel</button></div></div>`;
+
+document.getElementById("board").innerHTML = A.stages.map(s => {
+  const cards = A.cards[s.key].map(([n, o, who, v, d]) => {
+    const late = A.isLate(s.key, d);
+    return `<div class="card ${late ? "late" : ""}">
+      <div class="top"><span class="val">${A.usd(v)}</span>${s.closed ? "" : `<span class="pr">${s.prob}%</span>`}</div>
+      <div class="t">${n}</div><div class="o">${o} · ${who}</div>
+      <div class="d">${A.shortDate(d)}${late ? `<span class="tag tag-late">Late</span>` : ""}</div></div>`;
+  }).join("");
+  return `<section class="col panel">
+    <div class="ch"><div class="n"><span class="pill" style="background:${s.ui};color:${s.uiInk}">${s.name}</span><span class="c">${s.count} deals</span></div>
+      <div class="v">${A.usd(s.value)}</div>
+      <div class="e">${s.closed ? "Closed, not in open totals" : `<b>${A.usd(s.expected)}</b> expected`}</div></div>
+    ${s.key === "qualified" ? form : `<button class="addrow">${I("plus")}Add deal</button>`}
+    ${cards}</section>`;
+}).join("");
+</script>
+</body>
+</html>

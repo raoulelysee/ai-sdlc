@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accountable · Pipeline · Mockup B</title>
+<link rel="stylesheet" href="shared/base.css">
+<style>
+  body { height: 100vh; overflow: hidden; }
+  .wrap { max-width: 1376px; margin: 0 auto; padding: 16px 32px 0; height: 100vh; display: flex; flex-direction: column; }
+  .top { display: flex; align-items: center; gap: 28px; padding: 10px 12px 10px 20px; margin-bottom: 24px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; }
+  .mark { width: 28px; height: 28px; border-radius: 8px; background: var(--primary); display: grid; place-items: center; font-weight: 700; }
+  .tabs { display: flex; gap: 4px; }
+  .tabs a { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 9px; color: var(--ink-2); font-weight: 500; }
+  .tabs a .ico { width: 16px; height: 16px; }
+  .tabs a.on { background: var(--ink); color: #fff; }
+  .top .r { margin-left: auto; display: flex; gap: 10px; }
+  .top .search { box-shadow: none; background: var(--bg); }
+
+  .bar { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  h1 { font-size: 30px; font-weight: 600; letter-spacing: -.02em; margin-right: 12px; }
+  .chip { height: 32px; padding: 0 12px; border-radius: 999px; background: var(--panel); display: inline-flex; align-items: center; gap: 6px; font-weight: 500; font-size: 13px; color: var(--ink-2); box-shadow: var(--shadow); }
+  .chip.on { background: var(--ink); color: #fff; }
+  .chip b { font-family: var(--mono); font-weight: 600; }
+  .chip.alert b { color: var(--alert-ink); }
+  .totals { margin-left: auto; display: flex; gap: 28px; text-align: right; }
+  .totals .k { font-size: 12px; color: var(--ink-3); }
+  .totals .v { font-family: var(--mono); font-size: 19px; font-weight: 500; letter-spacing: -.02em; }
+
+  .board { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, 1fr) .8fr .8fr; gap: 14px; }
+  .col { display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow: hidden; }
+  .ch { padding: 16px 16px 14px; }
+  .ch .n { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14.5px; }
+  .ch .n .c { font-family: var(--mono); font-size: 11.5px; font-weight: 600; height: 20px; min-width: 22px; padding: 0 6px; border-radius: 999px; display: inline-grid; place-items: center; }
+  .ch .n .plus { margin-left: auto; width: 28px; height: 28px; border-radius: 8px; background: var(--bg); display: grid; place-items: center; color: var(--ink-2); }
+  .ch .n .plus .ico { width: 15px; height: 15px; }
+  .ch .v { font-family: var(--mono); font-size: 21px; font-weight: 500; letter-spacing: -.02em; margin-top: 10px; }
+  .ch .e { font-size: 12.5px; color: var(--ink-3); }
+  .ch .e b { font-family: var(--mono); font-weight: 500; color: var(--ink-2); }
+  .share { height: 6px; border-radius: 3px; background: var(--tint); margin-top: 10px; overflow: hidden; }
+  .share div { height: 100%; border-radius: 3px; }
+
+  .card { background: #fff; border-radius: 12px; padding: 12px 14px; box-shadow: var(--shadow); }
+  .card .t { font-weight: 600; font-size: 13.5px; line-height: 1.3; }
+  .card .o { font-size: 12.5px; color: var(--ink-3); margin-top: 2px; }
+  .card .f { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+  .av { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 10.5px; font-weight: 700; background: var(--bg); color: var(--ink-2); flex: none; }
+  .card .val { font-family: var(--mono); font-weight: 600; font-size: 13px; }
+  .card .pr { margin-left: auto; font-family: var(--mono); font-size: 11.5px; color: var(--ink-2); background: var(--bg); padding: 2px 7px; border-radius: 6px; }
+  .card .d { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 12px; color: var(--ink-3); }
+  .card .d .ico { width: 14px; height: 14px; }
+  .card .d.late { color: var(--alert-ink); font-weight: 600; }
+  .card .d .tag { margin-left: auto; }
+  .card.moved { box-shadow: 0 0 0 2px var(--primary), var(--shadow); }
+  .closed .card { padding: 10px 12px; }
+  .closed .card .f { margin-top: 8px; }
+
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: #fff; border-radius: 12px; padding: 12px 18px; display: flex; align-items: center; gap: 18px; box-shadow: 0 12px 32px rgba(7, 59, 76, .3); font-size: 13.5px; }
+  .toast .ico { color: var(--primary); }
+  .toast b { font-weight: 600; }
+  .toast button { color: var(--primary); font-weight: 600; padding: 6px 10px; border-radius: 8px; background: rgba(255, 255, 255, .08); }
+  .col > * { flex-shrink: 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top panel" id="top"></header>
+  <div class="bar" id="bar"></div>
+  <div class="board" id="board"></div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="shared/data.js"></script>
+<script>
+const A = ACC, I = A.icon, t = A.openTotals;
+document.getElementById("top").innerHTML = `
+  <div class="brand"><div class="mark">A</div>Accountable</div>
+  <nav class="tabs">${A.nav.map(([k, x]) => `<a class="${k === "pipeline" ? "on" : ""}">${I(k)}${x}</a>`).join("")}</nav>
+  <div class="r"><div class="search">${I("search")}Filter cards</div><button class="btn btn-primary">${I("plus")}New deal</button></div>`;
+document.getElementById("bar").innerHTML = `
+  <h1>Pipeline</h1>
+  <span class="chip on">All deals</span>
+  <span class="chip alert">${I("clock")}Late <b>${t.late}</b></span>
+  <span class="chip">${I("calendar")}Closing this month</span>
+  <div class="totals">
+    <div><div class="k">Open pipeline, USD</div><div class="v">${A.usd(t.value)}</div></div>
+    <div><div class="k">Expected revenue, USD</div><div class="v">${A.usd(t.expected)}</div></div>
+    <div><div class="k">Open deals</div><div class="v">${t.count}</div></div>
+  </div>`;
+
+const initials = n => n.split(" ").map(w => w[0]).join("").slice(0, 2);
+const maxV = Math.max(...A.open.map(s => s.value));
+// Northwind has just been dragged from Proposal to Negotiation.
+const cards = JSON.parse(JSON.stringify(A.cards));
+const moved = cards.proposal.shift();
+cards.negotiation.splice(1, 0, moved);
+document.getElementById("board").innerHTML = A.stages.map(s => {
+  const count = s.key === "proposal" ? s.count - 1 : s.key === "negotiation" ? s.count + 1 : s.count;
+  const value = s.key === "proposal" ? s.value - moved[3] : s.key === "negotiation" ? s.value + moved[3] : s.value;
+  const exp = Math.round(value * s.prob / 100);
+  const head = `<div class="ch panel">
+    <div class="n"><span class="dot" style="background:${s.ui}"></span>${s.name}
+      <span class="c" style="background:${s.ui};color:${s.uiInk}">${count}</span>
+      <button class="plus" title="Add a deal at ${s.name}">${I("plus")}</button></div>
+    <div class="v">${A.usd(value)}</div>
+    <div class="e">${s.closed ? "Closed, not in open totals" : `<b>${A.usd(exp)}</b> expected`}</div>
+    ${s.closed ? "" : `<div class="share"><div style="width:${100 * value / maxV}%;background:${s.color}"></div></div>`}
+  </div>`;
+  const body = cards[s.key].map(c => {
+    const [n, o, who, v, d] = c, late = A.isLate(s.key, d), isMoved = c === moved;
+    return `<div class="card ${isMoved ? "moved" : ""}"><div class="t">${n}</div><div class="o">${o}</div>
+      <div class="f"><span class="av" title="${who}">${initials(who)}</span><span class="val">${A.usd(v)}</span>
+        ${s.closed ? "" : `<span class="pr">${s.prob}%</span>`}</div>
+      ${s.closed ? "" : `<div class="d ${late ? "late" : ""}">${I("calendar")}${A.shortDate(d)}${late ? `<span class="tag tag-late">Late</span>` : ""}</div>`}
+    </div>`;
+  }).join("");
+  return `<div class="col ${s.closed ? "closed" : ""}">${head}${body}</div>`;
+}).join("");
+document.getElementById("toast").innerHTML = `${I("check")}<span><b>Northwind expansion</b> moved to Negotiation · probability now 75%</span>`;
+</script>
+</body>
+</html>
