@@ -1,0 +1,64 @@
+{
+  "_about": "Valid and invalid field values with the expected error, read by pytest (through the API) and Vitest (through the Zod schemas). A case with \"omit\": true leaves the field out. \"becomes\" is the stored value for an accepted case where it differs from the input.",
+  "cases": [
+    { "record": "organization", "field": "name", "value": "", "error": "Name is required" },
+    { "record": "organization", "field": "name", "value": "   ", "error": "Name is required" },
+    { "record": "organization", "field": "name", "value": "Acme Corp" },
+    { "record": "contact", "field": "name", "value": "", "error": "Name is required" },
+    { "record": "deal", "field": "name", "value": "   ", "error": "Name is required" },
+
+    { "record": "organization", "field": "website", "value": "acme", "error": "Enter a web address, like acme.com" },
+    { "record": "organization", "field": "website", "value": "http://", "error": "Enter a web address, like acme.com" },
+    { "record": "organization", "field": "website", "value": "acme .com", "error": "Enter a web address, like acme.com" },
+    { "record": "organization", "field": "website", "value": "" },
+    { "record": "organization", "field": "website", "value": "acme.com" },
+    { "record": "organization", "field": "website", "value": "https://acme.com/about" },
+
+    { "record": "contact", "field": "email", "value": "dana@", "error": "Enter an email, like dana@example.com" },
+    { "record": "contact", "field": "email", "value": "@example.com", "error": "Enter an email, like dana@example.com" },
+    { "record": "contact", "field": "email", "value": "dana example.com", "error": "Enter an email, like dana@example.com" },
+    { "record": "contact", "field": "email", "value": "" },
+    { "record": "contact", "field": "email", "value": "dana@example.com" },
+    { "record": "contact", "field": "email", "value": "dana+crm@example.co.uk" },
+
+    { "record": "deal", "field": "value", "value": -1, "error": "Value must be 0 or more" },
+    { "record": "deal", "field": "value", "value": "abc", "error": "Value must be 0 or more" },
+    { "record": "deal", "field": "value", "value": 0 },
+    { "record": "deal", "field": "value", "value": 150000 },
+    { "record": "deal", "field": "value", "value": 1234.50 },
+
+    { "record": "deal", "field": "probability", "value": -1, "error": "Probability must be from 0 to 100" },
+    { "record": "deal", "field": "probability", "value": 101, "error": "Probability must be from 0 to 100" },
+    { "record": "deal", "field": "probability", "value": 0 },
+    { "record": "deal", "field": "probability", "value": 100 },
+
+    { "record": "deal", "field": "stage", "value": "Closed", "error": "Choose a stage" },
+    { "record": "deal", "field": "stage", "value": "new" },
+    { "record": "deal", "field": "stage", "value": "qualified" },
+    { "record": "deal", "field": "stage", "value": "proposal" },
+    { "record": "deal", "field": "stage", "value": "negotiation" },
+    { "record": "deal", "field": "stage", "value": "won" },
+    { "record": "deal", "field": "stage", "value": "lost" },
+
+    { "record": "deal", "field": "organization_id", "omit": true, "error": "Choose an organization" },
+    { "record": "deal", "field": "organization_id", "value": 1 },
+
+    { "record": "contact", "field": "status", "value": "vip", "error": "Choose a status" },
+    { "record": "contact", "field": "status", "value": "lead" },
+    { "record": "contact", "field": "status", "value": "qualified" },
+    { "record": "contact", "field": "status", "value": "customer" },
+    { "record": "contact", "field": "status", "omit": true, "becomes": "lead" },
+
+    { "record": "activity", "field": "description", "value": "", "error": "Description is required" },
+    { "record": "activity", "field": "type", "value": "stage_change", "error": "This type is added automatically" },
+    { "record": "activity", "field": "type", "value": "note" },
+    { "record": "activity", "field": "type", "value": "call" },
+    { "record": "activity", "field": "type", "value": "email" }
+  ],
+  "bases": {
+    "organization": { "name": "Test Org" },
+    "contact": { "name": "Test Person" },
+    "deal": { "name": "Test Deal", "organization_id": 1, "stage": "new", "value": 1000 },
+    "activity": { "type": "note", "description": "Test note", "contact_id": 1 }
+  }
+}
