@@ -1,7 +1,7 @@
 /* Base styles and shared components. Panels: 12px radius, no outline, soft shadow. */
 * { box-sizing: border-box; margin: 0; }
 html, body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 14px; line-height: 1.45; }
-body { -webkit-font-smoothing: antialiased; min-width: 1100px; }
+body { -webkit-font-smoothing: antialiased; min-width: 360px; }
 a { color: inherit; text-decoration: none; }
 a.link { color: var(--primary-ink); font-weight: 500; }
 a.link:hover { text-decoration: underline; }
@@ -18,7 +18,8 @@ h2 { font-size: 16px; font-weight: 600; }
 .panel { background: var(--panel); border-radius: var(--radius); box-shadow: var(--shadow); }
 
 /* Layout ------------------------------------------------------------------- */
-.wrap { max-width: 1376px; margin: 0 auto; padding: 16px 32px 40px; }
+/* Fills the whole window at any width (owner's request, 2026-11-23); the mockups' 1376px cap left wide screens half empty. */
+.wrap { margin: 0 auto; padding: 16px 32px 40px; }
 .top { display: flex; align-items: center; gap: 28px; padding: 10px 12px 10px 20px; margin-bottom: 24px; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; }
 .mark { width: 28px; height: 28px; border-radius: 8px; background: var(--primary); display: grid; place-items: center; font-weight: 700; }
@@ -164,7 +165,7 @@ textarea.input { height: auto; min-height: 84px; padding: 10px 12px; resize: ver
 .tag-done { background: var(--tint); color: var(--ink-2); }
 
 /* Pipeline board (final-pipeline.html) -------------------------------------- */
-.pipeline { display: flex; flex-direction: column; height: calc(100vh - 112px); min-height: 560px; }
+.pipeline { display: flex; flex-direction: column; height: calc(100vh - 136px); min-height: 560px; }
 .pipeline .bar { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
 .pipeline .bar h1 { margin-right: 8px; }
 .pipeline .bar .search { min-width: 200px; }
@@ -172,32 +173,40 @@ textarea.input { height: auto; min-height: 84px; padding: 10px 12px; resize: ver
 .totals .k { font-size: 12px; color: var(--ink-3); }
 .totals .v { font-family: var(--mono); font-size: 19px; font-weight: 500; letter-spacing: -0.02em; }
 .filter-note { font-size: 13px; color: var(--ink-2); margin: -4px 0 12px; }
-.board { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) repeat(2, minmax(0, 0.8fr)); gap: 14px; }
+.board { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
 .col { display: flex; flex-direction: column; gap: 10px; min-height: 0; min-width: 0; }
 .ch .v { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .col > .ch { flex: none; }
 .ch { padding: 16px 16px 14px; }
 .ch .n { display: flex; align-items: center; gap: 8px; }
 .ch .n h2 { font-size: 14.5px; }
-.ch .n .c { font-family: var(--mono); font-size: 11.5px; font-weight: 600; height: 20px; min-width: 22px; padding: 0 6px; border-radius: 999px; display: inline-grid; place-items: center; }
-.ch .n .plus { margin-left: auto; width: 28px; height: 28px; border-radius: 8px; background: var(--bg); display: grid; place-items: center; color: var(--ink-2); }
-.ch .n .plus:hover { background: var(--primary); color: var(--ink); }
+.ch .n .c { font-family: var(--mono); font-size: 11.5px; font-weight: 600; height: 20px; min-width: 22px; padding: 0 6px; border-radius: 999px; display: inline-grid; place-items: center; background: rgba(255, 255, 255, 0.55); color: var(--ink); }
+.ch .n .plus { margin-left: auto; width: 28px; height: 28px; border-radius: 8px; background: rgba(255, 255, 255, 0.4); display: grid; place-items: center; color: inherit; }
+.ch .n .plus:hover { background: #fff; color: var(--ink); }
 .ch .v { font-family: var(--mono); font-size: 21px; font-weight: 500; letter-spacing: -0.02em; margin-top: 10px; }
-.ch .e { font-size: 12.5px; color: var(--ink-3); }
-.ch .e b { font-family: var(--mono); font-weight: 500; color: var(--ink-2); }
-.share { height: 6px; border-radius: 3px; background: var(--tint); margin-top: 10px; overflow: hidden; }
-.share div { height: 100%; border-radius: 3px; }
-.cards { flex: 1; min-height: 60px; overflow-y: auto; display: flex; flex-direction: column; padding: 2px 2px 12px; }
+.ch .e { font-size: 12.5px; opacity: 0.8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ch .e b { font-family: var(--mono); font-weight: 600; }
+.share { height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.45); margin-top: 10px; overflow: hidden; }
+.share.none { visibility: hidden; }
+.share div { height: 100%; border-radius: 3px; background: currentColor; }
+/* Column headers filled with their stage colour (brand: Midnight text on the light colours, white on the dark ones). */
+.ch-new { background: var(--primary); color: var(--ink); }
+.ch-qualified { background: var(--secondary); color: var(--ink); }
+.ch-proposal { background: var(--tertiary); color: var(--ink); }
+.ch-negotiation { background: var(--info); color: #fff; }
+.ch-won { background: var(--won); color: #fff; }
+.ch-lost { background: var(--lost); color: var(--ink); }
+.cards { flex: 1; min-height: 60px; overflow-y: auto; display: flex; flex-direction: column; padding: 2px 2px 12px; scrollbar-width: thin; scrollbar-color: rgba(7, 59, 76, 0.18) transparent; }
 .cards .slot { padding-bottom: 10px; flex: none; }
 .col-empty { font-family: var(--serif); font-size: 16px; color: var(--ink-3); text-align: center; padding: 18px 8px; }
-.card { background: #fff; border-radius: 12px; padding: 11px 13px; box-shadow: var(--shadow); cursor: grab; touch-action: none; content-visibility: auto; contain-intrinsic-size: auto 96px; }
+.card { background: #fff; border-radius: 12px; padding: 11px 13px; box-shadow: var(--shadow); cursor: grab; touch-action: none; height: 110px; overflow: hidden; content-visibility: auto; contain-intrinsic-size: auto 110px; }
 .card:focus-visible { outline: 2px solid var(--info); outline-offset: 1px; }
 .card .vrow { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .card .val { font-family: var(--mono); font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
 .card .pr { font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); }
-.card .t { font-weight: 600; font-size: 13px; line-height: 1.3; margin-top: 4px; }
+.card .t { font-weight: 600; font-size: 13px; line-height: 1.3; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card .o { font-size: 12px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.card .d { margin-top: 8px; font-size: 11.5px; font-family: var(--mono); color: var(--ink-3); display: flex; align-items: center; gap: 6px; }
+.card .d { margin-top: 8px; height: 20px; font-size: 11.5px; font-family: var(--mono); color: var(--ink-3); display: flex; align-items: center; gap: 6px; }
 .card .d .tag { margin-left: auto; font-family: var(--sans); }
 .card.late { background: var(--alert-tint); }
 .card.lifted { box-shadow: 0 0 0 2px var(--primary), var(--shadow-pop); cursor: grabbing; }
@@ -255,9 +264,9 @@ textarea.input { height: auto; min-height: 84px; padding: 10px 12px; resize: ver
 .cnt { font-family: var(--mono); font-size: 11.5px; height: 20px; min-width: 22px; padding: 0 6px; border-radius: 999px; display: inline-grid; place-items: center; color: #fff; }
 .cnt.alert { background: var(--alert); }
 .cnt.info { background: var(--info); }
-.fi { display: grid; grid-template-columns: 1fr auto auto; gap: 2px 12px; padding: 10px 12px; border-radius: 10px; background: var(--bg); margin-bottom: 8px; }
-.fi .t { font-weight: 500; font-size: 13.5px; }
-.fi .w { font-size: 12px; color: var(--ink-3); grid-column: 1; }
+.fi { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 2px 12px; padding: 10px 12px; border-radius: 10px; background: var(--bg); margin-bottom: 8px; }
+.fi .t { font-weight: 500; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fi .w { font-size: 12px; color: var(--ink-3); grid-column: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fi .d { font-size: 12px; grid-row: 1 / span 2; grid-column: 2; align-self: center; text-align: right; }
 .fi .d.od { color: var(--alert-ink); font-weight: 600; }
 .fi .d small { display: block; font-family: var(--sans); font-weight: 500; color: var(--ink-3); font-size: 11.5px; }
@@ -271,3 +280,38 @@ textarea.input { height: auto; min-height: 84px; padding: 10px 12px; resize: ver
 .ac .x { font-weight: 500; font-size: 13.5px; line-height: 1.35; }
 .ac .l { font-size: 12.5px; margin-top: 6px; }
 .ph-right { display: flex; gap: 14px; align-items: baseline; }
+
+/* Narrow windows (half a screen, a laptop with zoom) ------------------------- */
+@media (max-width: 1180px) {
+  .top { gap: 16px; }
+  .tabs a { padding: 0 10px; }
+  .tabs .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .top .search { min-width: 0; width: 220px; }
+  .stages { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 18px; }
+  .st, .st + .st { padding: 2px 16px 2px 0; }
+  .st .sep { display: none; }
+  .tot { grid-column: 1 / -1; }
+  .acts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Columns keep a readable width; the board scrolls sideways, not the page. Only here: a scrolling board on wide screens upsets dragging between columns. */
+  .board { grid-template-columns: repeat(6, minmax(190px, 1fr)); overflow-x: auto; scrollbar-width: thin; scrollbar-color: rgba(7, 59, 76, 0.18) transparent; }
+}
+@media (max-width: 900px) {
+  .wrap { padding: 12px 16px 32px; }
+  .hero { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .hero .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 16px; }
+  .chart-col .hd { padding-left: 0; }
+  .fu .cols { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .record-grid { grid-template-columns: minmax(0, 1fr); }
+  .side-panel { left: 12px; width: auto; }
+  .dialog { width: calc(100vw - 32px); max-width: 440px; }
+  .brand { font-size: 0; gap: 0; }
+  .brand .mark { font-size: 15px; }
+  .top .search { width: 160px; }
+}
+@media (max-width: 600px) {
+  .acts, .stages { grid-template-columns: minmax(0, 1fr); }
+  .hero .stats { grid-template-columns: minmax(0, 1fr); }
+  .top { flex-wrap: wrap; }
+  .top .r { margin-left: 0; width: 100%; }
+  .top .search { flex: 1; }
+}

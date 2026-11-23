@@ -1,4 +1,4 @@
-import { Building2, Columns3, Handshake, LayoutDashboard, Plus, Users } from "lucide-react";
+import { Building2, DollarSign, SquareKanban, LayoutDashboard, Plus, Users } from "lucide-react";
 import { NavLink } from "react-router";
 import { useForms } from "../../features/forms/FormHost";
 import { GlobalSearch } from "./GlobalSearch";
@@ -7,8 +7,8 @@ export const TABS = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
   { to: "/organizations", label: "Organizations", icon: Building2, end: false },
   { to: "/contacts", label: "Contacts", icon: Users, end: false },
-  { to: "/deals", label: "Deals", icon: Handshake, end: false },
-  { to: "/pipeline", label: "Pipeline", icon: Columns3, end: false },
+  { to: "/deals", label: "Deals", icon: DollarSign, end: false },
+  { to: "/pipeline", label: "Pipeline", icon: SquareKanban, end: false },
 ];
 
 export function TopBar() {
@@ -22,7 +22,7 @@ export function TopBar() {
         {TABS.map(({ to, label, icon: Icon, end }) => (
           <NavLink key={to} to={to} end={end}>
             <Icon className="ico" aria-hidden="true" />
-            {label}
+            <span className="lbl">{label}</span>
           </NavLink>
         ))}
       </nav>

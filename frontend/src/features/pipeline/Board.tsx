@@ -1,8 +1,11 @@
 import {
   closestCorners,
   DndContext,
+  pointerWithin,
+  type CollisionDetection,
   DragOverlay,
   KeyboardSensor,
+  MeasuringStrategy,
   PointerSensor,
   useDroppable,
   useSensor,
@@ -30,7 +33,28 @@ const COLUMN_PREFIX = "column:";
 // Long columns mount only the cards in view (plus a few either side). dnd-kit re-renders every mounted
 // card on each drag state change, so 2,000 mounted cards made a drop take over a second (STATUS, phase 5 spike).
 const VIRTUAL_FROM = 40;
-const CARD_SLOT = 106; // card plus the 10px gap below it
+const CARD_SLOT = 120; // card (fixed 110px, every card the same size) plus the 10px gap below it
+
+// A card under the mouse wins. In the gap between cards, the nearest card of the column under the mouse wins.
+// Corners across the whole board only decide when the mouse is over no column (keyboard moves). Corners alone
+// could pick a card of the column the card came from while the mouse was in another, so the card bounced
+// between the two columns until React stopped it ("Maximum update depth exceeded") and the drop was lost.
+const MEASURING = { droppable: { strategy: MeasuringStrategy.Always } };
+
+const collisions: CollisionDetection = (args) => {
+  const under = pointerWithin(args);
+  const cardHit = under.find((c) => !String(c.id).startsWith(COLUMN_PREFIX));
+  if (cardHit) return [cardHit];
+  const columnHit = under.find((c) => String(c.id).startsWith(COLUMN_PREFIX));
+  if (columnHit) {
+    const stage = String(columnHit.id).slice(COLUMN_PREFIX.length);
+    const inColumn = args.droppableContainers.filter((d) => d.data.current?.sortable?.containerId === stage);
+    return inColumn.length ? closestCorners({ ...args, droppableContainers: inColumn }) : [columnHit];
+  }
+  // Mouse in the gap between two columns: no target, so the card stays where it is until the mouse enters a column.
+  // (Corners here picked a card of one column, then, after the layout shifted, of the other, endlessly.)
+  return args.pointerCoordinates ? [] : closestCorners(args);
+};
 
 const SortableCard = memo(function SortableCard({ deal, today }: { deal: Deal; today: string }) {
   const navigate = useNavigate();
@@ -88,11 +112,11 @@ function Column({
   const bottom = virtual && items.length ? virtualizer.getTotalSize() - items[items.length - 1].end : 0;
   return (
     <section className={`col${stage.open ? "" : " closed"}`} aria-label={stage.name} data-testid={`column-${stage.key}`}>
-      <div className="ch panel">
+      {/* Header filled with the stage colour; every header has the same height (closed stages keep an empty bar slot). */}
+      <div className={`ch panel ch-${stage.key}`}>
         <div className="n">
-          <span className="dot" style={{ background: stage.ui }} aria-hidden="true" />
           <h2>{stage.name}</h2>
-          <span className={`c stage-${stage.key}`} aria-label={`${totals.count} deals`}>
+          <span className="c" aria-label={`${totals.count} deals`}>
             {totals.count}
           </span>
           <button className="plus" aria-label={`Add a deal at ${stage.name}`} onClick={() => forms.openDeal(undefined, { stage: stage.key })}>
@@ -109,11 +133,9 @@ function Column({
             "Closed, not in open totals"
           )}
         </div>
-        {stage.open && (
-          <div className="share" aria-hidden="true">
-            <div style={{ width: `${maxOpenValue ? (100 * totals.value) / maxOpenValue : 0}%`, background: stage.deep }} />
-          </div>
-        )}
+        <div className={`share${stage.open ? "" : " none"}`} aria-hidden="true">
+          {stage.open && <div style={{ width: `${maxOpenValue ? (100 * totals.value) / maxOpenValue : 0}%` }} />}
+        </div>
       </div>
       <SortableContext id={stage.key} items={ids} strategy={verticalListSortingStrategy}>
         <div
@@ -212,7 +234,9 @@ export function Board({
   return (
     <DndContext
       sensors={sensors}
-      collisionDetection={closestCorners}
+      collisionDetection={collisions}
+      // Re-measure while dragging: once a card joins another column the old positions are stale.
+      measuring={MEASURING}
       onDragStart={onDragStart}
       onDragOver={onDragOver}
       onDragEnd={onDragEnd}

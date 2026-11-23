@@ -4,9 +4,11 @@ import { expect, test } from "./fixtures";
 /** Sample book: 6 late deals. */
 test("R7.5-R7.8 the Late filter: its count, only late cards, totals for all deals, kept in the URL", async ({ page }) => {
   await page.goto("/pipeline");
-  const totalsBefore = await page.getByTestId("open-value").innerText();
   const late = page.getByRole("button", { name: /^Late/ });
+  // Wait for the board's data before reading the totals, or they can still be the "$0" placeholder.
   await expect(late).toHaveText(/Late\s*6/);
+  await expect(page.getByTestId("open-value")).not.toHaveText("$0");
+  const totalsBefore = await page.getByTestId("open-value").innerText();
 
   await late.click();
   await expect(page).toHaveURL(/\?filter=late$/);

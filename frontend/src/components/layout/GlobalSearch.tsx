@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Building2, Handshake, Search, User } from "lucide-react";
+import { Building2, DollarSign, Search, User } from "lucide-react";
 import { useId, useMemo, useState, type KeyboardEvent } from "react";
 import { useNavigate } from "react-router";
 import { api } from "../../api/client";
@@ -14,7 +14,7 @@ interface Hit {
   kind: "organization" | "contact" | "deal";
 }
 
-const ICONS = { organization: Building2, contact: User, deal: Handshake };
+const ICONS = { organization: Building2, contact: User, deal: DollarSign };
 
 /** Jump to any organization, contact or deal by name. Lists load the first time the box is used. */
 export function GlobalSearch() {
