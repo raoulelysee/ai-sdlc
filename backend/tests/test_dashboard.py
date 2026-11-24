@@ -154,3 +154,21 @@ def test_matches_plain_count(db_file):
     ) == 8
     newest = sorted(acts, key=lambda a: (a["occurred_at"], a["id"]), reverse=True)[:15]
     assert [a["id"] for a in body["recent"]] == [a["id"] for a in newest]
+
+
+def test_open_expected_matches_the_board(empty_client):
+    """R8.7: the dashboard and the board add up the same per-deal figures, to the cent.
+
+    Each $0.01 deal at Proposal (50%) is worth half a cent, rounded up to $0.01 per deal. Rounding the stage
+    total instead gave $0.01 for two of them while the board showed $0.02.
+    """
+    client = empty_client
+    org = client.post("/api/organizations", json={"name": "Rounding Org"}).json()["id"]
+    for value, stage in [(0.01, "proposal"), (0.01, "proposal"), (0.29, "proposal"), (0.03, "qualified"), (5, "won")]:
+        assert client.post("/api/deals", json={"name": "d", "organization_id": org, "stage": stage, "value": value}).status_code == 201
+    deals = client.get("/api/deals").json()
+    board = round(sum(d["expected"] for d in deals if d["stage"] not in ("won", "lost")), 2)
+    figures = client.get("/api/dashboard").json()["open"]
+    assert figures["expected"] == board == 0.18  # 0.01 + 0.01 + 0.15 + 0.01
+    proposal = next(s for s in figures["stages"] if s["stage"] == "proposal")
+    assert proposal["expected"] == 0.17

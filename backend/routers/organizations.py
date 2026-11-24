@@ -10,7 +10,7 @@ from ..services import deletes
 from ..services.activities import organization_timeline
 from ..services.records import contact_list, deal_list, organization_list
 from ..db import contacts
-from . import engine_of
+from . import RecordId, engine_of
 
 router = APIRouter(tags=["organizations"])
 
@@ -38,7 +38,7 @@ def create_organization(body: OrganizationCreate, engine: Engine = Depends(engin
 
 
 @router.get("/organizations/{org_id}")
-def read_organization(org_id: int, engine: Engine = Depends(engine_of)):
+def read_organization(org_id: RecordId, engine: Engine = Depends(engine_of)):
     with engine.connect() as conn:
         org = _one(conn, org_id)
         return {
@@ -50,7 +50,7 @@ def read_organization(org_id: int, engine: Engine = Depends(engine_of)):
 
 
 @router.patch("/organizations/{org_id}")
-def update_organization(org_id: int, body: OrganizationUpdate, engine: Engine = Depends(engine_of)):
+def update_organization(org_id: RecordId, body: OrganizationUpdate, engine: Engine = Depends(engine_of)):
     with engine.begin() as conn:
         _one(conn, org_id)
         values = body.sent()
@@ -60,13 +60,13 @@ def update_organization(org_id: int, body: OrganizationUpdate, engine: Engine = 
 
 
 @router.get("/organizations/{org_id}/delete-impact")
-def organization_delete_impact(org_id: int, engine: Engine = Depends(engine_of)):
+def organization_delete_impact(org_id: RecordId, engine: Engine = Depends(engine_of)):
     with engine.connect() as conn:
         return deletes.organization_impact(conn, org_id)
 
 
 @router.delete("/organizations/{org_id}", status_code=204)
-def delete_organization(org_id: int, engine: Engine = Depends(engine_of)):
+def delete_organization(org_id: RecordId, engine: Engine = Depends(engine_of)):
     with engine.begin() as conn:
         deletes.delete_organization(conn, org_id)
     return Response(status_code=204)

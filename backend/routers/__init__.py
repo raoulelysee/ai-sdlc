@@ -1,11 +1,28 @@
 """Shared helpers for the API routers."""
 
-from fastapi import Request
+from datetime import date
+from typing import Annotated
+
+from fastapi import Path, Request
 from sqlalchemy import select
 from sqlalchemy.engine import Engine
 
+from .. import clock
 from .. import db as _db
 from ..errors import FieldErrors
+from ..schemas import MAX_ID
+
+# A record id in the path. Anything else (text, 0, too large) answers 404, like an id that doesn't exist.
+RecordId = Annotated[int, Path(ge=1, le=MAX_ID)]
+
+
+def check_today(today: date | None) -> date:
+    """The browser's local date, or the server's. The dashboard looks a week ahead, so year 9999 can't work."""
+    if today is None:
+        return clock.today()
+    if today.year >= 9999:
+        raise FieldErrors({"today": "Enter a date, like 2026-11-18"})
+    return today
 
 
 def engine_of(request: Request) -> Engine:

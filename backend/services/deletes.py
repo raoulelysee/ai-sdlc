@@ -3,7 +3,7 @@
 Each delete runs inside the caller's transaction (`engine.begin()`), so it is all or nothing.
 """
 
-from sqlalchemy import and_, delete, func, select, update
+from sqlalchemy import and_, delete, func, or_, select, update
 from sqlalchemy.engine import Connection
 
 from ..db import activities, contacts, deals, organizations
@@ -37,11 +37,23 @@ def contact_impact(conn: Connection, contact_id: int) -> dict:
     }
 
 
+def _goes_with_deal(deal_id: int):
+    """Activities deleted with the deal: those linked only to it, and its stage changes (spec Concern 2)."""
+    return and_(
+        activities.c.deal_id == deal_id,
+        or_(activities.c.contact_id.is_(None), activities.c.type == "stage_change"),
+    )
+
+
 def deal_impact(conn: Connection, deal_id: int) -> dict:
     _exists(conn, deals, deal_id, "Deal")
     return {
-        "activities": _count(conn, activities, and_(activities.c.deal_id == deal_id, activities.c.contact_id.is_(None))),
-        "kept_activities": _count(conn, activities, and_(activities.c.deal_id == deal_id, activities.c.contact_id.is_not(None))),
+        "activities": _count(conn, activities, _goes_with_deal(deal_id)),
+        "kept_activities": _count(conn, activities, and_(
+            activities.c.deal_id == deal_id,
+            activities.c.contact_id.is_not(None),
+            activities.c.type != "stage_change",
+        )),
     }
 
 
@@ -66,7 +78,7 @@ def delete_contact(conn: Connection, contact_id: int) -> None:
 
 def delete_deal(conn: Connection, deal_id: int) -> None:
     _exists(conn, deals, deal_id, "Deal")
-    conn.execute(delete(activities).where(activities.c.deal_id == deal_id, activities.c.contact_id.is_(None)))
+    conn.execute(delete(activities).where(_goes_with_deal(deal_id)))
     conn.execute(update(activities).where(activities.c.deal_id == deal_id).values(deal_id=None))
     _delete_row(conn, deals, deal_id)
 

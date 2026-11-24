@@ -33,6 +33,8 @@ export function isOpen(key: StageKey): boolean {
   return BY_KEY[key].open;
 }
 
+/** Value × probability / 100 in dollars, worked out in whole cents with half a cent rounded up, as the backend does. */
 export function expectedRevenue(value: number, probability: number): number {
-  return Math.round(value * probability) / 100;
+  const cents = Math.round(value * 100);
+  return Math.round((cents * probability) / 100) / 100;
 }

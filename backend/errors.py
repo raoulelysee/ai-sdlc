@@ -61,6 +61,9 @@ def _field_message(err: dict) -> tuple[str, str]:
 def install_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(RequestValidationError)
     async def _validation(_request: Request, exc: RequestValidationError):
+        # A record id in the path that can't exist (text, 0, too large) is a missing record, not a form problem.
+        if any(err.get("loc", ())[:1] == ("path",) for err in exc.errors()):
+            return JSONResponse(status_code=404, content={"detail": "Record not found"})
         errors: dict[str, str] = {}
         for err in exc.errors():
             field, message = _field_message(err)

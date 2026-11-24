@@ -12,7 +12,7 @@ from ..services.deals import top_position, update_deal
 from ..services.records import contact_list, deal_list, organization_list
 from ..services.stages import PROBABILITY
 from ..db import contacts
-from . import check_links, engine_of
+from . import RecordId, check_links, engine_of
 
 router = APIRouter(tags=["deals"])
 
@@ -52,7 +52,7 @@ def create_deal(body: DealCreate, engine: Engine = Depends(engine_of)):
 
 
 @router.get("/deals/{deal_id}")
-def read_deal(deal_id: int, engine: Engine = Depends(engine_of)):
+def read_deal(deal_id: RecordId, engine: Engine = Depends(engine_of)):
     with engine.connect() as conn:
         deal = one_deal(conn, deal_id)
         org = organization_list(conn, deal["organization_id"])[0] if deal["organization_id"] else None
@@ -61,7 +61,7 @@ def read_deal(deal_id: int, engine: Engine = Depends(engine_of)):
 
 
 @router.patch("/deals/{deal_id}")
-def patch_deal(deal_id: int, body: DealUpdate, engine: Engine = Depends(engine_of)):
+def patch_deal(deal_id: RecordId, body: DealUpdate, engine: Engine = Depends(engine_of)):
     sent = body.sent()
     for field in ("name", "organization_id", "stage"):
         if field in sent and sent[field] is None:
@@ -74,13 +74,13 @@ def patch_deal(deal_id: int, body: DealUpdate, engine: Engine = Depends(engine_o
 
 
 @router.get("/deals/{deal_id}/delete-impact")
-def deal_delete_impact(deal_id: int, engine: Engine = Depends(engine_of)):
+def deal_delete_impact(deal_id: RecordId, engine: Engine = Depends(engine_of)):
     with engine.connect() as conn:
         return deletes.deal_impact(conn, deal_id)
 
 
 @router.delete("/deals/{deal_id}", status_code=204)
-def delete_deal(deal_id: int, engine: Engine = Depends(engine_of)):
+def delete_deal(deal_id: RecordId, engine: Engine = Depends(engine_of)):
     with engine.begin() as conn:
         deletes.delete_deal(conn, deal_id)
     return Response(status_code=204)

@@ -13,6 +13,12 @@ from .errors import FIELD_MESSAGES
 WEBSITE_RE = re.compile(r"^(https?://)?([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}(:\d+)?(/\S*)?$", re.I)
 EMAIL_RE = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 
+# Largest id the API accepts: safe as a JavaScript number and as a SQLite integer.
+MAX_ID = 2**53 - 1
+# Largest deal value, in dollars (frontend/src/schemas/index.ts has the same limit).
+MAX_VALUE = 1_000_000_000_000
+VALUE_TOO_LARGE = "Value must be at most $1,000,000,000,000"
+
 
 def _msg(field: str) -> ValueError:
     return ValueError(FIELD_MESSAGES[field])
@@ -64,6 +70,8 @@ def check_value_cents(value: Any) -> int:
         raise _msg("value") from None
     if not amount.is_finite() or amount < 0:
         raise _msg("value")
+    if amount > MAX_VALUE:
+        raise ValueError(VALUE_TOO_LARGE)
     return int((amount * 100).quantize(Decimal("1")))
 
 
@@ -104,7 +112,7 @@ def check_id(field: str, value: Any, required: bool) -> int | None:
         number = int(value)
     except (TypeError, ValueError):
         raise _msg(field) from None
-    if number <= 0:
+    if number <= 0 or number > MAX_ID:
         raise _msg(field)
     return number
 

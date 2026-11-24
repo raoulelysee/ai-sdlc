@@ -317,7 +317,7 @@ Plus `test_errors_all_at_once`: a deal with an empty name and a value of -1 gets
 | `test_org_delete` | delete Acme | Dana, Tom, Alpha, Bravo, Echo and Golf remain with no organization; all activities remain |
 | `test_contact_delete` | delete Priya | F3 stays, linked to Charlie only; Charlie stays with no main contact; Foxtrot stays with no main contact |
 | `test_contact_delete_removes_own_activities` | delete Sam | N1 is deleted |
-| `test_deal_delete` | delete Echo | S1 stays with Dana only; Echo is gone |
+| `test_deal_delete` | delete Echo | S1 (a stage change, also linked to Dana) is deleted with Echo (spec Concern 2); Echo is gone |
 | `test_deal_delete_removes_own_activities` | delete Bravo | F5 (linked only to Bravo) is deleted |
 | `test_activity_delete` | delete F2 | only F2 is gone |
 | `test_delete_is_all_or_nothing` | make the last step fail during "delete Priya" | every row is as before |

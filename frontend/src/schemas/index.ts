@@ -9,6 +9,7 @@ export const MESSAGES = {
   website: "Enter a web address, like acme.com",
   email: "Enter an email, like dana@example.com",
   value: "Value must be 0 or more",
+  valueTooLarge: "Value must be at most $1,000,000,000,000",
   probability: "Probability must be from 0 to 100",
   stage: "Choose a stage",
   organization: "Choose an organization",
@@ -24,6 +25,10 @@ const WEBSITE_RE = /^(https?:\/\/)?([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}(:
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
+/** The same limits as backend/schemas.py: ids stay exact as JavaScript numbers; values in dollars. */
+export const MAX_ID = Number.MAX_SAFE_INTEGER;
+export const MAX_VALUE = 1_000_000_000_000;
+
 const isBlank = (v: unknown) => v === undefined || v === null || (typeof v === "string" && v.trim() === "");
 const trimmed = (v: unknown) => (typeof v === "string" ? v.trim() : v);
 const blankToUndefined = (v: unknown) => (isBlank(v) ? undefined : trimmed(v));
@@ -36,15 +41,15 @@ const email = z.preprocess(blankToUndefined, z.string().regex(EMAIL_RE, MESSAGES
 const optionalDate = z.preprocess(blankToUndefined, z.string().regex(DATE_RE, MESSAGES.date).optional());
 
 const id = (message: string) =>
-  z.preprocess(toNumber, z.number({ required_error: message, invalid_type_error: message }).int(message).positive(message));
+  z.preprocess(toNumber, z.number({ required_error: message, invalid_type_error: message }).int(message).positive(message).max(MAX_ID, message));
 const optionalId = z.preprocess(
   (v) => (isBlank(v) ? undefined : toNumber(v)),
-  z.number().int().positive().optional(),
+  z.number().int().positive().max(MAX_ID).optional(),
 );
 
 const value = z.preprocess(
   (v) => (isBlank(v) ? 0 : toNumber(v)),
-  z.number({ invalid_type_error: MESSAGES.value }).finite(MESSAGES.value).min(0, MESSAGES.value),
+  z.number({ invalid_type_error: MESSAGES.value }).finite(MESSAGES.value).min(0, MESSAGES.value).max(MAX_VALUE, MESSAGES.valueTooLarge),
 );
 const probability = z.preprocess(
   (v) => (isBlank(v) ? undefined : toNumber(v)),

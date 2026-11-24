@@ -8,6 +8,7 @@ from sqlalchemy.engine import Connection
 from .. import clock
 from ..db import activities, deals
 from ..errors import FieldErrors, not_found
+from ..schemas import MAX_ID
 from .stages import PROBABILITY, STAGE_NAMES
 
 # When two neighbours are closer than this, the column is renumbered 1.0, 2.0, ...
@@ -111,6 +112,8 @@ def move_deal(conn: Connection, deal_id: int, stage: str, before_id: int | None,
     def neighbour(nid: int | None):
         if nid is None:
             return None
+        if not 0 < nid <= MAX_ID:  # an id no card can have (and too large for SQLite)
+            raise FieldErrors({"position": "These cards are not in that column"})
         row = conn.execute(select(deals.c.stage, deals.c.position).where(deals.c.id == nid)).mappings().first()
         if row is None or row["stage"] != stage or nid == deal_id:
             raise FieldErrors({"position": "These cards are not in that column"})
@@ -124,7 +127,15 @@ def move_deal(conn: Connection, deal_id: int, stage: str, before_id: int | None,
             renumber(conn, stage, exclude=deal_id)
             before, after = neighbour(before_id), neighbour(after_id)
 
-    values = {"position": position_between(before, after), "updated_at": clock.now()}
+    if before_id is None and after_id is None:
+        # No visible neighbours (a filter hides the column's cards): the top of the column, like a new deal.
+        lowest = conn.execute(
+            select(func.min(deals.c.position)).where(deals.c.stage == stage, deals.c.id != deal_id)
+        ).scalar()
+        position = 1.0 if lowest is None else lowest - 1.0
+    else:
+        position = position_between(before, after)
+    values = {"position": position, "updated_at": clock.now()}
     values.update(stage_change_values(old, stage, {}, clock.today()))
     conn.execute(update(deals).where(deals.c.id == deal_id).values(**values))
     if stage != old["stage"]:

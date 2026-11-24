@@ -58,6 +58,13 @@ describe(`pipeline in ${process.env.TZ}`, () => {
     expect(reopened.find((d) => d.id === 5)).toMatchObject({ close_date: "2026-11-05", probability: 75, late: true });
   });
 
+  test("a drop with no visible neighbours goes to the top of the column, as the server does", () => {
+    // A filter (e.g. Late) can hide every Won card; Echo, Foxtrot, India and Hotel sit at 1 to 4.
+    const moved = applyMove(mini.deals, { id: 1, stage: "won", before_id: null, after_id: null }, localToday());
+    expect(moved.find((d) => d.id === 1)!.position).toBe(0);
+    expect(columns(moved).won).toEqual([1, 5, 6, 8, 9]);
+  });
+
   test("a move within a column keeps a typed probability", () => {
     const typed = mini.deals.map((d) => (d.id === 3 ? { ...d, probability: 60, expected: 24000 } : d));
     const moved = applyMove(typed, { id: 3, stage: "proposal", before_id: null, after_id: null }, localToday());

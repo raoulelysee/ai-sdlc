@@ -92,7 +92,14 @@ export interface Move {
 /** What the server will do with a move (R2.2, R2.3, R7.2), applied to the cached list at once (R7.3). */
 export function applyMove(deals: Deal[], move: Move, today: string): Deal[] {
   const pos = (id: number | null) => (id === null ? null : deals.find((d) => d.id === id)?.position ?? null);
-  const position = positionBetween(pos(move.before_id), pos(move.after_id));
+  let position: number;
+  if (move.before_id === null && move.after_id === null) {
+    // No visible neighbours (a filter hides the column's cards): the top of the column, as the server does.
+    const others = deals.filter((d) => d.stage === move.stage && d.id !== move.id).map((d) => d.position);
+    position = others.length ? Math.min(...others) - 1 : 1;
+  } else {
+    position = positionBetween(pos(move.before_id), pos(move.after_id));
+  }
   return deals.map((d) => {
     if (d.id !== move.id) return d;
     const changed = d.stage !== move.stage;

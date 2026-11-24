@@ -26,6 +26,9 @@
     { "record": "deal", "field": "value", "value": 0 },
     { "record": "deal", "field": "value", "value": 150000 },
     { "record": "deal", "field": "value", "value": 1234.50 },
+    { "record": "deal", "field": "value", "value": 1000000000000 },
+    { "record": "deal", "field": "value", "value": 1000000000000.01, "error": "Value must be at most $1,000,000,000,000" },
+    { "record": "deal", "field": "value", "value": "1e30", "error": "Value must be at most $1,000,000,000,000" },
 
     { "record": "deal", "field": "probability", "value": -1, "error": "Probability must be from 0 to 100" },
     { "record": "deal", "field": "probability", "value": 101, "error": "Probability must be from 0 to 100" },
@@ -42,6 +45,8 @@
 
     { "record": "deal", "field": "organization_id", "omit": true, "error": "Choose an organization" },
     { "record": "deal", "field": "organization_id", "value": 1 },
+    { "record": "deal", "field": "organization_id", "value": 9007199254740992, "error": "Choose an organization" },
+    { "record": "deal", "field": "organization_id", "value": 100000000000000000000, "error": "Choose an organization" },
 
     { "record": "contact", "field": "status", "value": "vip", "error": "Choose a status" },
     { "record": "contact", "field": "status", "value": "lead" },

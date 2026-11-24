@@ -10,7 +10,7 @@ These need an answer from the owner, or are risks to keep an eye on. Where the s
 2. **Stage-change entries are activities, but activities are a note, call or email that can be edited and deleted.** **Decided:** stage changes are a fourth, system-only activity type (`stage_change`). They appear in timelines and recent activity, cannot be created, edited or deleted by hand, and go with the deal when the deal is deleted.
 3. **There are six stages and five brand colors for series.** **Decided:** the four open stages use Sea Green, Marigold, Coral and Cerulean in order; Won uses a dark Sea Green (`#04785A`, white text) and Lost uses Midnight at 40% (grey). Raspberry stays free for its brand meaning, alerts, which is how late deals and overdue follow-ups stand out.
 4. **`AGENTS.md` points to `docs/BRAND.md`, which doesn't exist.** The brand lives in the `brand` skill. **Decided:** the pointer in `AGENTS.md` now names `.claude/skills/brand/SKILL.md`, so there is one copy of the brand.
-5. **"One command, someone non-technical."** `npm run dev` needs Node 24+, npm and uv installed first, and `npm install` run once. **Default:** `npm run dev` runs `uv sync` itself and `docs/STATUS.md` lists the two installs and the one-time `npm install`. Installing Node and uv is still a technical step; if that's too much, it's a packaging question for a later intent.
+5. **"One command, someone non-technical."** `npm run dev` needs Node 20.19 or later, npm and uv installed first, and `npm install` run once. **Default:** `npm run dev` runs `uv sync` itself and `docs/STATUS.md` lists the two installs and the one-time `npm install`. Installing Node and uv is still a technical step; if that's too much, it's a packaging question for a later intent.
 6. **2,000 deal cards on one board.** Drag-and-drop libraries slow down with that many draggable items. **Default:** each column renders its cards in a virtualized list, and the plan includes a performance check with the full-size data set before the board is called done.
 7. **Sample data ages.** Dates are generated relative to the day the database is seeded, so follow-ups are due "soon" on that day. A month later many of them are overdue. `npm run seed` brings it back. Fine for an MVP; worth knowing.
 8. **"Today" and "this month" use the computer's local time zone.** Dates without times (close date, follow-up date) are stored as plain dates, compared with the local date in the browser.
@@ -51,7 +51,7 @@ Deleting always asks first, in a dialog that names what will happen to linked re
 
 - R3.1 Organization: its contacts and deals stay, with no organization.
 - R3.2 Contact: its deals stay, with no main contact. Activities linked only to the contact are deleted; activities also linked to a deal stay with the deal.
-- R3.3 Deal: activities linked only to the deal (including stage changes) are deleted; activities also linked to a contact stay with the contact.
+- R3.3 Deal: its stage changes and the activities linked only to the deal are deleted; other activities also linked to a contact stay with the contact.
 - R3.4 Activity: just the activity.
 
 ### R4. Tables (Organizations, Contacts, Deals)

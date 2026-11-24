@@ -56,6 +56,15 @@ def test_drop_into_empty_column(board):
     assert _move(client, ids["D"], "won").json()["position"] == 1.0
 
 
+def test_drop_with_no_visible_neighbours_goes_to_top(board):
+    """A filter can hide every card of the target column; the drop must not tie a hidden card."""
+    client, ids, _ = board
+    assert _move(client, ids["D"], "proposal").json()["position"] == 0.0
+    assert _order(client, "proposal") == ["D", "A", "B", "C"]
+    # Moving the top card itself with no neighbours does not count it against itself.
+    assert _move(client, ids["A"], "proposal").json()["position"] == -1.0
+
+
 def test_many_drops_renumber(board):
     client, ids, org = board
     above = ids["A"]

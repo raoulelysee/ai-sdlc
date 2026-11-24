@@ -77,6 +77,28 @@ The end-to-end tests drive every item below in Chrome and fail on any console er
    - 2026-11-23, owner's request: **board column headers are filled with their stage colour** (Midnight text on Sea Green, Marigold, Coral and Lost grey; white on Cerulean and Won green), **all six columns are the same width**, every header is the same height (closed stages keep an empty bar slot) and **every card is 110px** (deal name and organization on one line with an ellipsis, full text on hover). `npm test` green (126/125/43), `npm run perf` board drag 49 ms.
 10. [ ] The owner's own run and sign-off (SC9).
 
+## Review against `docs/REVIEW.md` (2026-11-23)
+
+Branch `mvp` reviewed against `main` (bugs, security, spec and plan). Security: nothing found. Issues found, each to be fixed with a test that fails without the fix:
+
+1. **Important.** Deleting a deal kept its stage-change entries on the deal's contact, with no deal, and they could not be deleted by hand (403). Spec Concern 2 (Decided) says stage changes go with the deal; plan.md's `test_deal_delete` said the opposite. Resolved in favour of the spec (the owner's decision).
+2. A card dropped into a column showing no cards (a filter on, e.g. Late, which hides Won and Lost) was saved at position 1.0, tying an existing hidden card, instead of going to the top of the column.
+3. After the server renumbered a column (a gap below 1e-6 after many drops), the board's cached positions were stale, so cards could show out of order until something else refreshed the list.
+4. Very large numbers (an id of 10^20, a value of "1e30") answered 500 instead of a 422 field error (R5.2).
+5. Nit: spec Concern 5 said Node 24+; the app asks for Node 20.19 or later (see the deviation below).
+6. Nit: the dashboard's open expected revenue rounded each stage's total, the board rounded each deal, so the two could differ by a few cents (R8.7). The backend also rounded half-cents to even while the browser rounds them up.
+
+**All six fixed (2026-11-23):**
+
+1. `services/deletes.py`: a deal's stage changes are deleted with it, and the delete dialog counts them as deleted. Spec R3.3 and plan.md's `test_deal_delete` now say the same as Concern 2. New test `test_deal_delete_keeps_contact_activities` checks a note linked to both still stays with the contact.
+2. `services/deals.py` and `lib/pipeline.ts`: a drop with no neighbours goes to the top of the column, like a new deal. Tests: `test_drop_with_no_visible_neighbours_goes_to_top`, and the same case in `pipeline.test.ts`.
+3. `useMoveDeal.ts`: when the saved position differs from the one the browser worked out (a renumber), the deals list is fetched again. A move saved where expected still fetches nothing, so the board stays fast. Tests in `useMoveDeal.test.tsx`.
+4. Ids are limited to 2^53 - 1 (exact in JavaScript and in SQLite) and values to $1,000,000,000,000 ("Value must be at most $1,000,000,000,000"), in `schemas.py` and the Zod schemas, with cases added to `shared/validation-cases.json`. An impossible id in the path (text, 0, too large) answers 404 "Record not found"; an impossible card id in a move answers the usual "These cards are not in that column"; `today` in year 9999 answers a field error. Tests in `test_validation.py`.
+5. Spec Concern 5 now says Node 20.19 or later.
+6. Expected revenue is worked out in whole cents with half a cent rounded up, the same way in Python, in the dashboard's SQL and in the browser. The dashboard adds up the per-deal figures, as the board does. Tests: `test_open_expected_matches_the_board` and `stages.test.ts`.
+
+Each fix was undone in turn and its test went red (14 of 14), then put back. `npm test` green on Windows: Vitest 136, pytest 145, Playwright 43.
+
 ## Decisions and deviations from the plan
 
 - **Extra files beyond the plan's list:** `backend/services/activities.py` (timelines, follow-ups, recent activity) and `backend/services/records.py` (list and page queries); `e2e/env.ts` (ports and paths), `e2e/backend-supervisor.mjs` (runs the test backend so a test can restart it), `e2e/helpers.ts` and `e2e/board.ts`. `useMoveDeal.test.tsx` is `.tsx` because it renders providers. `screens.spec.ts` was written in phase 3 for the eye checks, not phase 6. The perf spec lives in `e2e/perf/` and writes `perf/results.json`.

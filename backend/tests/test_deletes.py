@@ -39,10 +39,24 @@ def test_contact_delete_removes_own_activities(client, engine):
 
 
 def test_deal_delete(client, engine):
+    # Spec Concern 2: stage changes go with the deal, even when they are also linked to its contact.
+    assert client.get(f"/api/deals/{DEAL['Echo']}/delete-impact").json() == {"activities": 1, "kept_activities": 0}
     assert client.delete(f"/api/deals/{DEAL['Echo']}").status_code == 204
-    s1 = activity_rows(engine)[ACT["S1"]]
-    assert s1["deal_id"] is None and s1["contact_id"] == CONTACT["Dana Ruiz"]
+    assert ACT["S1"] not in activity_rows(engine)
     assert row(engine, deals, DEAL["Echo"]) is None
+    timeline = client.get(f"/api/contacts/{CONTACT['Dana Ruiz']}").json()["timeline"]
+    assert all(a["type"] != "stage_change" for a in timeline)
+
+
+def test_deal_delete_keeps_contact_activities(client, engine):
+    """A note linked to both the deal and a contact stays with the contact."""
+    note = client.post("/api/activities", json={
+        "type": "note", "description": "Shared note", "contact_id": CONTACT["Dana Ruiz"], "deal_id": DEAL["Echo"],
+    }).json()
+    assert client.get(f"/api/deals/{DEAL['Echo']}/delete-impact").json() == {"activities": 1, "kept_activities": 1}
+    client.delete(f"/api/deals/{DEAL['Echo']}")
+    kept = activity_rows(engine)[note["id"]]
+    assert kept["deal_id"] is None and kept["contact_id"] == CONTACT["Dana Ruiz"]
 
 
 def test_deal_delete_removes_own_activities(client, engine):

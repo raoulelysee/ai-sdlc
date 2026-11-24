@@ -7,7 +7,7 @@ from sqlalchemy.engine import Connection
 
 from ..db import OPEN_STAGES, deals
 from .activities import follow_up_groups, recent
-from .stages import dollars
+from .stages import dollars, expected_cents_sql
 
 
 def month_window(today: date) -> list[tuple[int, int]]:
@@ -64,13 +64,15 @@ def dashboard(conn: Connection, today: date) -> dict:
             deals.c.stage,
             func.count().label("count"),
             func.coalesce(func.sum(deals.c.value_cents), 0).label("value"),
-            func.coalesce(func.sum(deals.c.value_cents * deals.c.probability), 0).label("weighted"),
+            # Each deal rounded to the cent first, as on the board, so the two totals always match (R8.7).
+            func.coalesce(func.sum(expected_cents_sql(deals.c.value_cents, deals.c.probability)), 0).label("expected"),
         )
         .where(deals.c.stage.in_(OPEN_STAGES))
         .group_by(deals.c.stage)
     ).mappings()
     by_stage = {r["stage"]: r for r in stage_rows}
     open_value = sum(r["value"] for r in by_stage.values())
+    open_expected = sum(r["expected"] for r in by_stage.values())
     stages = []
     for stage in OPEN_STAGES:
         r = by_stage.get(stage)
@@ -79,7 +81,7 @@ def dashboard(conn: Connection, today: date) -> dict:
             "stage": stage,
             "count": r["count"] if r else 0,
             "value": dollars(value),
-            "expected": dollars(round(r["weighted"] / 100) if r else 0),
+            "expected": dollars(r["expected"] if r else 0),
             "share": round(100 * value / open_value) if open_value else 0,
         })
     late = conn.execute(
@@ -99,7 +101,7 @@ def dashboard(conn: Connection, today: date) -> dict:
             "stages": stages,
             "count": sum(s["count"] for s in stages),
             "value": dollars(open_value),
-            "expected": round(sum(s["expected"] for s in stages), 2),
+            "expected": dollars(open_expected),
             "late": late,
         },
         "follow_ups": follow_up_groups(conn, today),

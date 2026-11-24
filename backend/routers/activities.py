@@ -10,7 +10,7 @@ from ..errors import ApiError, FieldErrors, not_found
 from ..schemas import ActivityCreate, ActivityUpdate
 from ..services import deletes
 from ..services.activities import activity_out, follow_up_groups, get_activity
-from . import check_links, engine_of
+from . import RecordId, check_links, check_today, engine_of
 
 router = APIRouter(tags=["activities"])
 
@@ -27,7 +27,7 @@ def _one(conn, activity_id: int):
 @router.get("/activities/follow-ups")
 def follow_ups(today: date | None = Query(None), engine: Engine = Depends(engine_of)):
     with engine.connect() as conn:
-        return follow_up_groups(conn, today or clock.today())
+        return follow_up_groups(conn, check_today(today))
 
 
 @router.post("/activities", status_code=201)
@@ -50,7 +50,7 @@ def create_activity(body: ActivityCreate, engine: Engine = Depends(engine_of)):
 
 
 @router.patch("/activities/{activity_id}")
-def update_activity(activity_id: int, body: ActivityUpdate, engine: Engine = Depends(engine_of)):
+def update_activity(activity_id: RecordId, body: ActivityUpdate, engine: Engine = Depends(engine_of)):
     with engine.begin() as conn:
         row = _one(conn, activity_id)
         if row["type"] == "stage_change":
@@ -72,7 +72,7 @@ def update_activity(activity_id: int, body: ActivityUpdate, engine: Engine = Dep
 
 
 @router.delete("/activities/{activity_id}", status_code=204)
-def delete_activity(activity_id: int, engine: Engine = Depends(engine_of)):
+def delete_activity(activity_id: RecordId, engine: Engine = Depends(engine_of)):
     with engine.begin() as conn:
         if _one(conn, activity_id)["type"] == "stage_change":
             raise ApiError(403, READ_ONLY)

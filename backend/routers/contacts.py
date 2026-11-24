@@ -9,7 +9,7 @@ from ..schemas import ContactCreate, ContactUpdate
 from ..services import deletes
 from ..services.activities import contact_timeline
 from ..services.records import contact_list, deal_list, organization_list
-from . import check_links, engine_of
+from . import RecordId, check_links, engine_of
 
 router = APIRouter(tags=["contacts"])
 
@@ -43,7 +43,7 @@ def create_contact(body: ContactCreate, engine: Engine = Depends(engine_of)):
 
 
 @router.get("/contacts/{contact_id}")
-def read_contact(contact_id: int, engine: Engine = Depends(engine_of)):
+def read_contact(contact_id: RecordId, engine: Engine = Depends(engine_of)):
     with engine.connect() as conn:
         contact = _one(conn, contact_id)
         org = organization_list(conn, contact["organization_id"])[0] if contact["organization_id"] else None
@@ -56,7 +56,7 @@ def read_contact(contact_id: int, engine: Engine = Depends(engine_of)):
 
 
 @router.patch("/contacts/{contact_id}")
-def update_contact(contact_id: int, body: ContactUpdate, engine: Engine = Depends(engine_of)):
+def update_contact(contact_id: RecordId, body: ContactUpdate, engine: Engine = Depends(engine_of)):
     with engine.begin() as conn:
         _one(conn, contact_id)
         values = body.sent()
@@ -69,13 +69,13 @@ def update_contact(contact_id: int, body: ContactUpdate, engine: Engine = Depend
 
 
 @router.get("/contacts/{contact_id}/delete-impact")
-def contact_delete_impact(contact_id: int, engine: Engine = Depends(engine_of)):
+def contact_delete_impact(contact_id: RecordId, engine: Engine = Depends(engine_of)):
     with engine.connect() as conn:
         return deletes.contact_impact(conn, contact_id)
 
 
 @router.delete("/contacts/{contact_id}", status_code=204)
-def delete_contact(contact_id: int, engine: Engine = Depends(engine_of)):
+def delete_contact(contact_id: RecordId, engine: Engine = Depends(engine_of)):
     with engine.begin() as conn:
         deletes.delete_contact(conn, contact_id)
     return Response(status_code=204)

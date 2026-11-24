@@ -58,3 +58,35 @@ test("rollback: a 500 puts the cache back exactly and shows the error", async ()
   expect(cached()).toEqual(before);
   expect(await screen.findByText("Couldn't save the move. Try again.")).toBeInTheDocument();
 });
+
+test("after the server renumbers a column, the cached list is marked stale and fetched again", async () => {
+  // The server answers with a position other than the midpoint the browser computed: it renumbered the column.
+  server.use(
+    http.post("/api/deals/:id/move", () =>
+      HttpResponse.json({ ...mini.deals[2], stage: "negotiation", probability: 75, expected: 30000, position: 4.5 }),
+    ),
+  );
+  const { client, hook } = setup();
+  act(() => hook.result.current.mutate(charlieToNegotiation));
+  await waitFor(() => expect(hook.result.current.isSuccess).toBe(true));
+  expect(client.getQueryState(keys.list("deals"))!.isInvalidated).toBe(true);
+});
+
+test("a move saved where the browser expected does not fetch the list again", async () => {
+  let listFetches = 0;
+  server.use(
+    http.post("/api/deals/:id/move", () =>
+      // Delta sits at 1, so a drop just below it lands at 2, as applyMove computed.
+      HttpResponse.json({ ...mini.deals[2], stage: "negotiation", probability: 75, expected: 30000, position: 2 }),
+    ),
+    http.get("/api/deals", () => {
+      listFetches += 1;
+      return HttpResponse.json(mini.deals);
+    }),
+  );
+  const { client, hook } = setup();
+  act(() => hook.result.current.mutate(charlieToNegotiation));
+  await waitFor(() => expect(hook.result.current.isSuccess).toBe(true));
+  expect(client.getQueryState(keys.list("deals"))!.isInvalidated).toBe(false);
+  expect(listFetches).toBe(0);
+});

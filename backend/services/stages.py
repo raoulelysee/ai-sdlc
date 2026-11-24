@@ -20,7 +20,13 @@ def is_late(stage: str, close_date: date | None, today: date) -> bool:
 
 
 def expected_cents(value_cents: int, probability: int) -> int:
-    return round(value_cents * probability / 100)
+    """Value × probability / 100, in whole cents, half a cent rounded up (the same in SQL and in the browser)."""
+    return (value_cents * probability + 50) // 100
+
+
+def expected_cents_sql(value_cents, probability):
+    """expected_cents() as a SQL expression; floor division of non-negative integers."""
+    return (value_cents * probability + 50) // 100
 
 
 def dollars(cents: int | None) -> float:
