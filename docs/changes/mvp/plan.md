@@ -1,12 +1,12 @@
 # Plan: building the Accountable MVP
 
-How we get from an empty repo to the MVP in `docs/intent.md`, following `docs/spec.md` (requirements R1–R10, design) and the chosen mockups (`docs/mockups/b-dashboard.html`, `docs/mockups/final-pipeline.html`). No code is written yet.
+How we get from an empty repo to the MVP in `docs/changes/mvp/intent.md`, following `docs/spec.md` (requirements R1–R10, design) and the chosen mockups (`docs/mockups/b-dashboard.html`, `docs/mockups/final-pipeline.html`). No code is written yet.
 
-"SC" numbers refer to the success criteria in `docs/intent.md`; "R" numbers to the requirements in `docs/spec.md`.
+"SC" numbers refer to the success criteria in `docs/changes/mvp/intent.md`; "R" numbers to the requirements in `docs/spec.md`.
 
 ## 1. Files that change
 
-Everything below is new unless marked *edit*. `README.md` (the course's guide), `docs/intent.md` and `docs/mockups/` stay as they are.
+Everything below is new unless marked *edit*. `README.md` (the course's guide), `docs/changes/mvp/intent.md` and `docs/mockups/` stay as they are.
 
 ### Repo root
 

@@ -24,10 +24,10 @@ Other commands:
 
 ## Progress
 
-- Plan: `docs/intent.md` updated with the owner's interview answers (deletes, required links, stage probabilities, close dates, form checks, dashboard windows, Won/Lost on the board, organization timeline, sample-data business, scale, sign-off).
+- Plan: `docs/changes/mvp/intent.md` updated with the owner's interview answers (deletes, required links, stage probabilities, close dates, form checks, dashboard windows, Won/Lost on the board, organization timeline, sample-data business, scale, sign-off).
 - Spec: `docs/spec.md` written (requirements R1-R10, design, build order). Concerns 1-4 approved by the owner; 5-10 are defaults and risks to watch.
 - Mockups: three directions for the dashboard and pipeline in `docs/mockups/`. Owner chose dashboard B and `final-pipeline.html` (layout B, cards from C).
-- Plan: `docs/plan.md` written (files that change, order of work, risks, seven phases with their tests as proof).
+- Plan: `docs/changes/mvp/plan.md` written (files that change, order of work, risks, seven phases with their tests as proof).
 - **Phase 1, scaffolding (2026-11-22):** done. npm workspaces, `uv` project (Python 3.12), FastAPI with `/api/health`, Vite + React shell with the five tabs, `npm test` running Vitest, pytest and Playwright in turn on their own database and ports. `npm run dev` checked on Windows: app at 127.0.0.1:5173, API through the Vite proxy. Breaks tried: a failing test in each runner makes `npm test` exit 1.
 - **Phase 2, data and API (2026-11-22):** done. Four tables with foreign keys and indexes, the record APIs, `/deals/{id}/move`, delete-impact counts, activities and follow-ups, deterministic seed (`--reset`, `--today`, `--scale large`), seeding of a new database at startup, and the test-only reset endpoint. 109 pytest tests pass, including every case in `shared/validation-cases.json`. Breaks tried, each turned a test red: no probability reset, no `stage_change` entry, close date set on reopening, no renumbering, no transaction around deletes, seed using the real date.
 
@@ -98,6 +98,13 @@ Branch `mvp` reviewed against `main` (bugs, security, spec and plan). Security: 
 6. Expected revenue is worked out in whole cents with half a cent rounded up, the same way in Python, in the dashboard's SQL and in the browser. The dashboard adds up the per-deal figures, as the board does. Tests: `test_open_expected_matches_the_board` and `stages.test.ts`.
 
 Each fix was undone in turn and its test went red (14 of 14), then put back. `npm test` green on Windows: Vitest 136, pytest 145, Playwright 43.
+
+## Docs reorganized for future changes (2026-11-26, branch `harness`)
+
+- `intent.md` and `plan.md` moved to `docs/changes/mvp/`. Each new change gets its own `docs/changes/<branch name>/` with an `intent.md` and a `plan.md`.
+- `docs/spec.md` rewritten to describe the whole product as it stands: the problem statement from the MVP intent, the owner's later changes (full width, narrow windows, filled column headers, 110px cards), and the deviations listed below (seed in place, error shapes, edits sending only changed fields, extra files).
+- `AGENTS.md`: spec.md is read first, then only the current branch's change folder. `docs/REVIEW.md`: new pass flagging code that spec.md doesn't describe.
+- No code changed.
 
 ## Decisions and deviations from the plan
 
