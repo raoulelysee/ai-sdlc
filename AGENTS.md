@@ -7,6 +7,7 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 - `docs/spec.md`: read this first. What Accountable is and how it works today, for the whole product.
 - `docs/changes/<branch name>/`: one folder per change, named after its git branch, with the change's `intent.md` (what it's for) and `plan.md` (how it gets built). Read only the current change's folder, the one for the branch you're on; the others are history (`docs/changes/mvp/` is the first build). A change that alters the product updates `docs/spec.md` in the same branch.
 - `docs/TECH_STACK.md`: the stack
+- `docs/STANDARDS.md`: the coding standards, for any code you write
 - `.claude/skills/brand/SKILL.md` (the `brand` skill): the look, for UI work
 - `docs/STATUS.md`: what's done so far
 
