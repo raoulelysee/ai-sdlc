@@ -3,7 +3,14 @@
 // command that names a `.env` file is blocked (reading it is denied in settings already).
 import { readFileSync } from "node:fs";
 
-const input = JSON.parse(readFileSync(0, "utf8") || "{}");
+// Fail closed: if anything goes wrong here, block rather than let a write to .env through.
+// (Claude Code treats any exit code other than 2 as "allow".)
+process.on("uncaughtException", (error) => {
+  console.error(`Blocked: the .env guard failed (${error.message}), so the action is refused. Fix scripts/hooks/protect-env.mjs.`);
+  process.exit(2);
+});
+
+const input = JSON.parse(readFileSync(0, "utf8"));
 const tool = input.tool_name ?? "";
 const args = input.tool_input ?? {};
 
