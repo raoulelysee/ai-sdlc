@@ -21,6 +21,7 @@ Other commands:
 - `npm run seed`: replaces all data with fresh sample data (works while the app is running).
 - `npm test`: runs Vitest, pytest and Playwright on a separate test database (in your temp folder, ports 8100/5180). It never touches `data/accountable.db`. The end-to-end tests need **Google Chrome** installed.
 - `npm run check`: formatting, lint, complexity, types, secrets (gitleaks) and `npm test` with 80% unit coverage. `npm run check:quick` skips the end-to-end tests; `npm run format` fixes formatting. Needs **gitleaks** (https://github.com/gitleaks/gitleaks#installing; on Windows `winget install Gitleaks.Gitleaks` is enough). `npm install` also installs a lefthook pre-commit hook that formats staged files and runs lint, types and gitleaks.
+- CI: `.github/workflows/ci.yml`, one job `check` on every push to any branch: gitleaks over the history first, then `npm run check` with the runner's Google Chrome; Playwright report uploaded on failure. Not yet run on GitHub.
 - `npm run perf`: timings with the large data set (1,000 organizations, 5,000 contacts, 2,000 deals, 20,000 activities).
 
 ## Progress

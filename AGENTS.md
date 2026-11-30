@@ -33,6 +33,8 @@ Run `npm run check` from the repo root before calling any work done; it must pas
 - gitleaks over the working tree and the git history (only the git-ignored `.env` and installed or generated folders are allowed, see `.gitleaks.toml`); needs gitleaks installed (on the PATH, or by winget)
 - `npm test`, failing below 80% unit test coverage
 
+GitHub Actions (`.github/workflows/ci.yml`, job `check`) runs gitleaks and then `npm run check` on every push to any branch, and uploads the Playwright report when it fails.
+
 `npm run check:quick` runs the same without the end-to-end tests. `npm run format` fixes the formatting. Don't weaken a rule or silence a finding (no `eslint-disable`, `noqa`, `type: ignore`); if a rule doesn't suit the project, ask the owner first.
 
 ## Hooks
