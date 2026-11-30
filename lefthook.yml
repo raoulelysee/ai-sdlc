@@ -1,0 +1,18 @@
+# Git hooks, installed by `npm install` (the `prepare` script). Tests are left to `npm run check`, to keep commits quick.
+pre-commit:
+  piped: true # in order, and stop at the first failure
+  jobs:
+    - name: format frontend
+      glob: ["frontend/*", "frontend/**/*"]
+      run: npx prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+    - name: format backend
+      glob: ["backend/*.py", "backend/**/*.py"]
+      run: uv run ruff format {staged_files} && uv run ruff check --select I --fix {staged_files}
+      stage_fixed: true
+    - name: lint
+      run: npm run lint -w frontend && uv run ruff check backend
+    - name: types
+      run: npm run typecheck -w frontend && uv run ty check backend
+    - name: gitleaks
+      run: node scripts/gitleaks.mjs git --pre-commit --staged --no-banner --redact

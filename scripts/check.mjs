@@ -1,16 +1,12 @@
 // npm run check: formatting, lint, complexity, types, secrets, then npm test with coverage.
 // `npm run check:quick` runs the same checks without the end-to-end tests.
 // Every step runs even if one fails; the command exits non-zero if any step fails.
-import { spawn, spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const quick = process.argv.includes("--quick");
-
-const GITLEAKS_HELP =
-  "gitleaks is not installed. Install it (https://github.com/gitleaks/gitleaks#installing), e.g. " +
-  "`winget install Gitleaks.Gitleaks`, `brew install gitleaks`, and make sure `gitleaks` is on your PATH.";
 
 const steps = [
   { name: "Prettier (frontend)", command: "npx prettier --check frontend" },
@@ -19,14 +15,10 @@ const steps = [
   { name: "ruff format (backend)", command: "uv run ruff format --check backend" },
   { name: "ruff check (backend, C901 15)", command: "uv run ruff check backend" },
   { name: "ty (backend)", command: "uv run ty check backend" },
-  { name: "gitleaks (working tree)", command: "gitleaks dir . --no-banner --redact", needs: "gitleaks" },
-  { name: "gitleaks (git history)", command: "gitleaks git . --no-banner --redact", needs: "gitleaks" },
+  { name: "gitleaks (working tree)", command: "node scripts/gitleaks.mjs dir . --no-banner --redact" },
+  { name: "gitleaks (git history)", command: "node scripts/gitleaks.mjs git . --no-banner --redact" },
   { name: quick ? "npm test (unit tests, coverage 80%)" : "npm test (coverage 80%)", command: `node scripts/test.mjs${quick ? " --no-e2e" : ""}` },
 ];
-
-function installed(tool) {
-  return spawnSync(tool, ["version"], { shell: true, stdio: "ignore" }).status === 0;
-}
 
 function run(command) {
   return new Promise((resolve) => {
@@ -39,13 +31,7 @@ const results = [];
 for (const step of steps) {
   console.log(`\n=== ${step.name} ===\n`);
   const started = Date.now();
-  let ok;
-  if (step.needs && !installed(step.needs)) {
-    console.error(GITLEAKS_HELP);
-    ok = false;
-  } else {
-    ok = await run(step.command);
-  }
+  const ok = await run(step.command);
   results.push({ name: step.name, ok, seconds: Math.round((Date.now() - started) / 1000) });
 }
 

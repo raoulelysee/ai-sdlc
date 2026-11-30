@@ -30,9 +30,14 @@ Run `npm run check` from the repo root before calling any work done; it must pas
 - ruff format and ruff check for the backend
 - a maximum cyclomatic complexity of 15 per function (ESLint `complexity`, ruff `C901`)
 - tsc for the frontend and ty for the backend
-- gitleaks over the working tree and the git history (only the git-ignored `.env` and installed or generated folders are allowed, see `.gitleaks.toml`); needs `gitleaks` on your PATH
+- gitleaks over the working tree and the git history (only the git-ignored `.env` and installed or generated folders are allowed, see `.gitleaks.toml`); needs gitleaks installed (on the PATH, or by winget)
 - `npm test`, failing below 80% unit test coverage
 
 `npm run check:quick` runs the same without the end-to-end tests. `npm run format` fixes the formatting. Don't weaken a rule or silence a finding (no `eslint-disable`, `noqa`, `type: ignore`); if a rule doesn't suit the project, ask the owner first.
+
+## Hooks
+
+- Git pre-commit (lefthook, `lefthook.yml`, installed by `npm install`): formats the staged files and stages the result, then runs lint, types and gitleaks on the staged changes. No tests, so it stays quick.
+- Claude Code (`.claude/settings.json`, scripts in `scripts/hooks/`): when a turn ends, `npm run check:quick` runs and any failure is sent back to fix, once per stop. Any edit to `.env` is blocked, and so is any shell command that names it.
 
 Update `docs/STATUS.md` when you finish a piece of work
