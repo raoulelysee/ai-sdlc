@@ -3,7 +3,7 @@
 from datetime import date
 from typing import Annotated
 
-from fastapi import Path, Request
+from fastapi import Depends, Path, Request
 from sqlalchemy import select
 from sqlalchemy.engine import Engine
 
@@ -27,6 +27,9 @@ def check_today(today: date | None) -> date:
 
 def engine_of(request: Request) -> Engine:
     return request.app.state.engine
+
+
+EngineDep = Annotated[Engine, Depends(engine_of)]
 
 
 def check_links(conn, values: dict) -> None:

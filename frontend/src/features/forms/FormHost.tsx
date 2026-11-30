@@ -20,7 +20,12 @@ type Open =
   | { kind: "activity"; record?: Activity; links?: ActivityLinks }
   | null;
 
-const FormsContext = createContext<FormsApi>({ openOrganization: () => {}, openContact: () => {}, openDeal: () => {}, openActivity: () => {} });
+const FormsContext = createContext<FormsApi>({
+  openOrganization: () => {},
+  openContact: () => {},
+  openDeal: () => {},
+  openActivity: () => {},
+});
 
 export function FormHost({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState<Open>(null);
@@ -52,7 +57,9 @@ export function FormHost({ children }: { children: ReactNode }) {
     <FormsContext.Provider value={api}>
       {children}
       {open?.kind === "organization" && <OrganizationForm key={key} record={open.record} onClose={close} />}
-      {open?.kind === "contact" && <ContactForm key={key} record={open.record} initial={open.initial} onClose={close} />}
+      {open?.kind === "contact" && (
+        <ContactForm key={key} record={open.record} initial={open.initial} onClose={close} />
+      )}
       {open?.kind === "deal" && <DealForm key={key} record={open.record} initial={open.initial} onClose={close} />}
       {open?.kind === "activity" && <ActivityForm key={key} record={open.record} links={open.links} onClose={close} />}
     </FormsContext.Provider>

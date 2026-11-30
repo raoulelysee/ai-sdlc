@@ -25,16 +25,26 @@ def test_org_delete_sets_null(engine):
 
 def test_deal_without_org_allowed(engine):
     with engine.begin() as conn:
-        new_id = conn.execute(insert(deals).values(
-            name="Loose deal", stage="new", value_cents=0, probability=10, position=9.0,
-        )).inserted_primary_key[0]
+        new_id = conn.execute(
+            insert(deals).values(
+                name="Loose deal",
+                stage="new",
+                value_cents=0,
+                probability=10,
+                position=9.0,
+            )
+        ).inserted_primary_key[0]
     assert row(engine, deals, new_id)["organization_id"] is None
 
 
 def test_activity_needs_a_link(engine):
-    with pytest.raises(IntegrityError):
-        with engine.begin() as conn:
-            conn.execute(insert(activities).values(
-                type="note", description="Floating", occurred_at=datetime(2026, 11, 18, 9), done=False,
+    with pytest.raises(IntegrityError), engine.begin() as conn:
+        conn.execute(
+            insert(activities).values(
+                type="note",
+                description="Floating",
+                occurred_at=datetime(2026, 11, 18, 9),
+                done=False,
                 follow_up_date=date(2026, 11, 20),
-            ))
+            )
+        )

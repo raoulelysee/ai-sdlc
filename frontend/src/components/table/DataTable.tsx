@@ -6,7 +6,6 @@ import {
   useReactTable,
   type ColumnDef,
   type Row,
-  type SortingFn,
   type SortingState,
 } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
@@ -22,8 +21,11 @@ declare module "@tanstack/react-table" {
 }
 
 /** Case-insensitive text sort. */
-export const textSort: SortingFn<any> = (a, b, columnId) =>
-  String(a.getValue(columnId) ?? "").localeCompare(String(b.getValue(columnId) ?? ""), "en", { sensitivity: "base" });
+export function textSort<T>(a: Row<T>, b: Row<T>, columnId: string): number {
+  return String(a.getValue(columnId) ?? "").localeCompare(String(b.getValue(columnId) ?? ""), "en", {
+    sensitivity: "base",
+  });
+}
 
 const VIRTUAL_FROM = 150;
 const ROW_HEIGHT = 48;
@@ -42,7 +44,7 @@ export function DataTable<T>({
 }: {
   label: string;
   data: T[];
-  columns: ColumnDef<T, any>[];
+  columns: ColumnDef<T, unknown>[];
   search: string;
   /** The text a row is searched by, across its main columns. */
   searchText: (row: T) => string;

@@ -86,6 +86,9 @@ export function Picker({
           id={id}
           type="button"
           className="input picker-button"
+          role="combobox"
+          aria-expanded={open}
+          aria-controls={open ? listId : undefined}
           aria-haspopup="listbox"
           aria-invalid={invalid || undefined}
           aria-describedby={describedBy}
@@ -98,7 +101,6 @@ export function Picker({
         <Popover.Content className="picker-pop" align="start" sideOffset={4}>
           <input
             className="input"
-            autoFocus
             role="combobox"
             aria-expanded="true"
             aria-controls={listId}
@@ -125,6 +127,8 @@ export function Picker({
                 onMouseEnter={() => setActive(i)}
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => choose(option)}
+                onKeyDown={(e) => e.key === "Enter" && choose(option)}
+                tabIndex={-1}
               >
                 {option ? (
                   <>

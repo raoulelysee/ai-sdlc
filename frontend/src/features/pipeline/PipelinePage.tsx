@@ -19,7 +19,7 @@ export function PipelinePage() {
   const [search, setSearch] = useState("");
   const today = localToday();
 
-  const all = deals ?? [];
+  const all = useMemo(() => deals ?? [], [deals]);
   const totals = useMemo(() => columnTotals(all), [all]);
   const open = useMemo(() => openTotals(all), [all]);
   const late = useMemo(() => lateCount(all, today), [all, today]);
@@ -49,15 +49,21 @@ export function PipelinePage() {
         <div className="totals" aria-label="Open totals">
           <div>
             <div className="k">Open pipeline, USD</div>
-            <div className="v" data-testid="open-value">{formatMoney(open.value)}</div>
+            <div className="v" data-testid="open-value">
+              {formatMoney(open.value)}
+            </div>
           </div>
           <div>
             <div className="k">Expected revenue, USD</div>
-            <div className="v" data-testid="open-expected">{formatMoney(open.expected)}</div>
+            <div className="v" data-testid="open-expected">
+              {formatMoney(open.expected)}
+            </div>
           </div>
           <div>
             <div className="k">Open deals</div>
-            <div className="v" data-testid="open-count">{open.count}</div>
+            <div className="v" data-testid="open-count">
+              {open.count}
+            </div>
           </div>
         </div>
       </div>

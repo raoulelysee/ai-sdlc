@@ -4,6 +4,17 @@ import { contactSchema } from "../../schemas";
 import { OrganizationPicker } from "../forms/pickers";
 import { Field, RecordForm } from "../forms/RecordForm";
 
+function contactDefaults(record: Contact | undefined, orgId: number | undefined) {
+  return {
+    name: record?.name ?? "",
+    email: record?.email ?? "",
+    phone: record?.phone ?? "",
+    job_title: record?.job_title ?? "",
+    organization_id: orgId ? String(orgId) : "",
+    status: record?.status ?? "lead",
+  };
+}
+
 export function ContactForm({
   record,
   initial,
@@ -20,14 +31,7 @@ export function ContactForm({
       title={record ? "Edit contact" : "New contact"}
       schema={contactSchema}
       editing={!!record}
-      defaultValues={{
-        name: record?.name ?? "",
-        email: record?.email ?? "",
-        phone: record?.phone ?? "",
-        job_title: record?.job_title ?? "",
-        organization_id: orgId ? String(orgId) : "",
-        status: record?.status ?? "lead",
-      }}
+      defaultValues={contactDefaults(record, orgId)}
       save={(values) => save.mutateAsync({ id: record?.id, values })}
       savedMessage={(v) => `${v.name} saved`}
       onClose={onClose}
@@ -52,7 +56,15 @@ export function ContactForm({
           </Field>
           <div className="field-row">
             <Field form={form} name="email" label="Email">
-              {(p) => <input className="input" type="email" placeholder="dana@example.com" {...p} {...form.register("email")} />}
+              {(p) => (
+                <input
+                  className="input"
+                  type="email"
+                  placeholder="dana@example.com"
+                  {...p}
+                  {...form.register("email")}
+                />
+              )}
             </Field>
             <Field form={form} name="phone" label="Phone">
               {(p) => <input className="input" type="tel" {...p} {...form.register("phone")} />}

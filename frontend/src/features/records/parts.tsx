@@ -6,7 +6,17 @@ import { LateTag, Skeleton, StageTag, StatusTag } from "../../components/ui/bits
 import { formatDate, isLate, localToday } from "../../lib/dates";
 import { formatMoney } from "../../lib/money";
 
-export function Section({ title, sub, action, children }: { title: string; sub?: ReactNode; action?: ReactNode; children: ReactNode }) {
+export function Section({
+  title,
+  sub,
+  action,
+  children,
+}: {
+  title: string;
+  sub?: ReactNode;
+  action?: ReactNode;
+  children: ReactNode;
+}) {
   return (
     <section className="panel p" aria-label={title}>
       <div className="ph">
@@ -19,7 +29,15 @@ export function Section({ title, sub, action, children }: { title: string; sub?:
   );
 }
 
-export function EditDeleteButtons({ name, onEdit, onDelete }: { name: string; onEdit: () => void; onDelete: () => void }) {
+export function EditDeleteButtons({
+  name,
+  onEdit,
+  onDelete,
+}: {
+  name: string;
+  onEdit: () => void;
+  onDelete: () => void;
+}) {
   return (
     <>
       <button className="btn btn-quiet" onClick={onEdit} aria-label={`Edit ${name}`}>
@@ -46,7 +64,9 @@ export function DealList({ deals }: { deals: Deal[] }) {
               {d.name}
             </Link>
             <span className="muted mono" style={{ fontSize: 12 }}>
-              <span className={isLate(d.stage, d.close_date, today) ? "late-date" : undefined}>{formatDate(d.close_date)}</span>
+              <span className={isLate(d.stage, d.close_date, today) ? "late-date" : undefined}>
+                {formatDate(d.close_date)}
+              </span>
             </span>
           </span>
           <span style={{ display: "flex", gap: 8, alignItems: "center" }}>
@@ -114,7 +134,10 @@ export function RecordSkeleton() {
 export function NotFound({ what }: { what: string }) {
   return (
     <div className="panel empty">
-      This {what} doesn't exist any more. <Link className="link" to="/">Back to the dashboard</Link>
+      This {what} doesn't exist any more.{" "}
+      <Link className="link" to="/">
+        Back to the dashboard
+      </Link>
     </div>
   );
 }

@@ -14,16 +14,43 @@ import { LoadError, RowActions } from "../RowActions";
 
 const STATUS_ORDER: Record<Status, number> = { lead: 0, qualified: 1, customer: 2 };
 
-const columns: ColumnDef<Contact, any>[] = [
-  { id: "name", header: "Name", accessorFn: (c) => c.name, sortingFn: textSort, cell: (c) => <span className="name">{c.getValue()}</span>, meta: { width: "19%" } },
-  { id: "status", header: "Status", accessorFn: (c) => STATUS_ORDER[c.status], cell: (c) => <StatusTag status={c.row.original.status} />, meta: { width: "11%" } },
-  { id: "organization", header: "Organization", accessorFn: (c) => c.organization_name ?? "", sortingFn: textSort, cell: (c) => c.getValue() || <span className="muted">No organization</span> },
+const columns: ColumnDef<Contact, unknown>[] = [
+  {
+    id: "name",
+    header: "Name",
+    accessorFn: (c) => c.name,
+    sortingFn: textSort,
+    cell: (c) => <span className="name">{String(c.getValue())}</span>,
+    meta: { width: "19%" },
+  },
+  {
+    id: "status",
+    header: "Status",
+    accessorFn: (c) => STATUS_ORDER[c.status],
+    cell: (c) => <StatusTag status={c.row.original.status} />,
+    meta: { width: "11%" },
+  },
+  {
+    id: "organization",
+    header: "Organization",
+    accessorFn: (c) => c.organization_name ?? "",
+    sortingFn: textSort,
+    cell: (c) => String(c.getValue()) || <span className="muted">No organization</span>,
+  },
   { id: "job_title", header: "Job title", accessorFn: (c) => c.job_title ?? "", sortingFn: textSort },
   { id: "email", header: "Email", accessorFn: (c) => c.email ?? "", sortingFn: textSort, meta: { width: "20%" } },
-  { id: "phone", header: "Phone", accessorFn: (c) => c.phone ?? "", sortingFn: textSort, cell: (c) => <span className="mono">{c.getValue()}</span>, meta: { width: "13%" } },
+  {
+    id: "phone",
+    header: "Phone",
+    accessorFn: (c) => c.phone ?? "",
+    sortingFn: textSort,
+    cell: (c) => <span className="mono">{String(c.getValue())}</span>,
+    meta: { width: "13%" },
+  },
 ];
 
-const searchText = (c: Contact) => `${c.name} ${c.organization_name ?? ""} ${c.job_title ?? ""} ${c.email ?? ""} ${c.phone ?? ""}`;
+const searchText = (c: Contact) =>
+  `${c.name} ${c.organization_name ?? ""} ${c.job_title ?? ""} ${c.email ?? ""} ${c.phone ?? ""}`;
 
 const FILTERS: Array<{ key: Status | "all"; label: string }> = [
   { key: "all", label: "All" },
@@ -50,7 +77,13 @@ export function ContactsTable({ data, search }: { data: Contact[]; search: strin
     <>
       <div className="chips" role="group" aria-label="Filter by status" style={{ marginBottom: 14 }}>
         {FILTERS.map((f) => (
-          <button key={f.key} type="button" className="chip" aria-pressed={status === f.key} onClick={() => setStatus(f.key)}>
+          <button
+            key={f.key}
+            type="button"
+            className="chip"
+            aria-pressed={status === f.key}
+            onClick={() => setStatus(f.key)}
+          >
             {f.label} <b>{counts[f.key].toLocaleString("en-US")}</b>
           </button>
         ))}
@@ -65,7 +98,9 @@ export function ContactsTable({ data, search }: { data: Contact[]; search: strin
         emptyText={status === "all" ? "No contacts yet" : "No contacts with this status yet"}
         getRowId={(c) => String(c.id)}
         onRowClick={(c) => navigate(`/contacts/${c.id}`)}
-        actions={(c) => <RowActions name={c.name} onEdit={() => forms.openContact(c)} onDelete={() => setDeleting(c)} />}
+        actions={(c) => (
+          <RowActions name={c.name} onEdit={() => forms.openContact(c)} onDelete={() => setDeleting(c)} />
+        )}
       />
       {deleting && <DeleteDialog kind="contacts" record={deleting} onClose={() => setDeleting(null)} />}
     </>
@@ -85,7 +120,13 @@ export function ContactsPage() {
           New contact
         </button>
       </PageTitle>
-      {isError ? <LoadError what="contacts" /> : data ? <ContactsTable data={data} search={search} /> : <TableSkeleton />}
+      {isError ? (
+        <LoadError what="contacts" />
+      ) : data ? (
+        <ContactsTable data={data} search={search} />
+      ) : (
+        <TableSkeleton />
+      )}
     </>
   );
 }

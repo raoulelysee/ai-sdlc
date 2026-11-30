@@ -2,17 +2,16 @@
 
 from typing import Literal
 
-from fastapi import APIRouter, Depends
-from sqlalchemy.engine import Engine
+from fastapi import APIRouter
 
 from ..seed import LARGE, clear, seed_sample
-from . import engine_of
+from . import EngineDep
 
 router = APIRouter(tags=["testing"])
 
 
 @router.post("/__test__/reset")
-def reset(book: Literal["sample", "mini", "empty", "large"] = "sample", engine: Engine = Depends(engine_of)):
+def reset(engine: EngineDep, book: Literal["sample", "mini", "empty", "large"] = "sample"):
     clear(engine)
     if book == "sample":
         seed_sample(engine)
@@ -20,5 +19,6 @@ def reset(book: Literal["sample", "mini", "empty", "large"] = "sample", engine: 
         seed_sample(engine, scale=LARGE)
     elif book == "mini":
         from ..tests.mini_book import load_mini
+
         load_mini(engine)
     return {"book": book}

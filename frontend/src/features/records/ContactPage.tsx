@@ -18,16 +18,27 @@ export function ContactPage() {
   const navigate = useNavigate();
   const [deleting, setDeleting] = useState(false);
 
-  if (error) return error instanceof ApiError && error.status === 404 ? <NotFound what="contact" /> : <LoadError what="this contact" />;
+  if (error)
+    return error instanceof ApiError && error.status === 404 ? (
+      <NotFound what="contact" />
+    ) : (
+      <LoadError what="this contact" />
+    );
   if (!contact) return <RecordSkeleton />;
 
   return (
     <>
       <PageTitle title={contact.name}>
-        <EditDeleteButtons name={contact.name} onEdit={() => forms.openContact(contact)} onDelete={() => setDeleting(true)} />
+        <EditDeleteButtons
+          name={contact.name}
+          onEdit={() => forms.openContact(contact)}
+          onDelete={() => setDeleting(true)}
+        />
         <button
           className="btn btn-quiet"
-          onClick={() => forms.openDeal(undefined, { organization_id: contact.organization_id ?? undefined, contact_id: contact.id })}
+          onClick={() =>
+            forms.openDeal(undefined, { organization_id: contact.organization_id ?? undefined, contact_id: contact.id })
+          }
         >
           <Plus className="ico" aria-hidden="true" />
           New deal
@@ -53,7 +64,14 @@ export function ContactPage() {
                   ),
                 ],
                 ["Job title", contact.job_title],
-                ["Email", contact.email ? <a className="link" href={`mailto:${contact.email}`}>{contact.email}</a> : null],
+                [
+                  "Email",
+                  contact.email ? (
+                    <a className="link" href={`mailto:${contact.email}`}>
+                      {contact.email}
+                    </a>
+                  ) : null,
+                ],
                 ["Phone", contact.phone ? <span className="mono">{contact.phone}</span> : null],
               ]}
             />
@@ -66,7 +84,14 @@ export function ContactPage() {
           <Timeline activities={contact.timeline} />
         </Section>
       </div>
-      {deleting && <DeleteDialog kind="contacts" record={contact} onClose={() => setDeleting(false)} onDeleted={() => navigate("/contacts")} />}
+      {deleting && (
+        <DeleteDialog
+          kind="contacts"
+          record={contact}
+          onClose={() => setDeleting(false)}
+          onDeleted={() => navigate("/contacts")}
+        />
+      )}
     </>
   );
 }

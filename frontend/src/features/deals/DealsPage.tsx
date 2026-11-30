@@ -15,7 +15,7 @@ import { useForms } from "../forms/FormHost";
 import { TableSkeleton } from "../organizations/OrganizationsPage";
 import { LoadError, RowActions } from "../RowActions";
 
-function dealColumns(today: string): ColumnDef<Deal, any>[] {
+function dealColumns(today: string): ColumnDef<Deal, unknown>[] {
   return [
     {
       id: "name",
@@ -24,18 +24,54 @@ function dealColumns(today: string): ColumnDef<Deal, any>[] {
       sortingFn: textSort,
       cell: (c) => (
         <span style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>
-          <span className="name">{c.getValue()}</span>
+          <span className="name">{String(c.getValue())}</span>
           {isLate(c.row.original.stage, c.row.original.close_date, today) && <LateTag />}
         </span>
       ),
       meta: { width: "21%" },
     },
-    { id: "organization", header: "Organization", accessorFn: (d) => d.organization_name ?? "", sortingFn: textSort, cell: (c) => c.getValue() || <span className="muted">No organization</span> },
-    { id: "contact", header: "Main contact", accessorFn: (d) => d.contact_name ?? "", sortingFn: textSort, cell: (c) => c.getValue() || <span className="muted">—</span> },
-    { id: "stage", header: "Stage", accessorFn: (d) => STAGE_KEYS.indexOf(d.stage), cell: (c) => <StageTag stage={c.row.original.stage} />, meta: { width: "10%" } },
-    { id: "value", header: "Value", accessorFn: (d) => d.value, cell: (c) => formatMoney(c.getValue()), meta: { num: true, width: "10%" } },
-    { id: "probability", header: "Probability", accessorFn: (d) => d.probability, cell: (c) => `${c.getValue()}%`, meta: { num: true, width: "9%" } },
-    { id: "expected", header: "Expected", accessorFn: (d) => d.expected, cell: (c) => formatMoney(c.getValue()), meta: { num: true, width: "10%" } },
+    {
+      id: "organization",
+      header: "Organization",
+      accessorFn: (d) => d.organization_name ?? "",
+      sortingFn: textSort,
+      cell: (c) => String(c.getValue()) || <span className="muted">No organization</span>,
+    },
+    {
+      id: "contact",
+      header: "Main contact",
+      accessorFn: (d) => d.contact_name ?? "",
+      sortingFn: textSort,
+      cell: (c) => String(c.getValue()) || <span className="muted">—</span>,
+    },
+    {
+      id: "stage",
+      header: "Stage",
+      accessorFn: (d) => STAGE_KEYS.indexOf(d.stage),
+      cell: (c) => <StageTag stage={c.row.original.stage} />,
+      meta: { width: "10%" },
+    },
+    {
+      id: "value",
+      header: "Value",
+      accessorFn: (d) => d.value,
+      cell: (c) => formatMoney(Number(c.getValue())),
+      meta: { num: true, width: "10%" },
+    },
+    {
+      id: "probability",
+      header: "Probability",
+      accessorFn: (d) => d.probability,
+      cell: (c) => `${String(c.getValue())}%`,
+      meta: { num: true, width: "9%" },
+    },
+    {
+      id: "expected",
+      header: "Expected",
+      accessorFn: (d) => d.expected,
+      cell: (c) => formatMoney(Number(c.getValue())),
+      meta: { num: true, width: "10%" },
+    },
     {
       id: "close_date",
       header: "Close date",
@@ -82,7 +118,10 @@ export function DealsPage() {
   const [search, setSearch] = useState("");
   const forms = useForms();
   // The table lists deals by name; the API sends them in board order.
-  const sorted = useMemo(() => (data ? [...data].sort((a, b) => a.name.localeCompare(b.name) || a.id - b.id) : undefined), [data]);
+  const sorted = useMemo(
+    () => (data ? [...data].sort((a, b) => a.name.localeCompare(b.name) || a.id - b.id) : undefined),
+    [data],
+  );
   return (
     <>
       <PageTitle title="Deals" count={data?.length}>

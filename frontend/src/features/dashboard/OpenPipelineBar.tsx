@@ -27,9 +27,13 @@ export function OpenPipelineBar({ open }: { open: Dashboard["open"] }) {
               className="seg"
               style={{ width: stub ? "4px" : `${s.share}%`, flex: "none", background: st.deep }}
               title={`${st.name} · ${plural(s.count, "deal")} · ${formatMoney(s.value)} · ${formatMoney(s.expected)} expected`}
-              aria-label={`${st.name}: ${s.share}% of open value`}
-              onClick={toBoard}
-            />
+            >
+              <Link
+                to="/pipeline"
+                aria-label={`${st.name}: ${s.share}% of open value`}
+                style={{ display: "block", height: "100%" }}
+              />
+            </div>
           );
         })}
       </div>
@@ -37,7 +41,13 @@ export function OpenPipelineBar({ open }: { open: Dashboard["open"] }) {
         {open.stages.map((s, i) => {
           const st = stageOf(s.stage);
           return (
-            <button type="button" className="st" key={s.stage} onClick={toBoard} aria-label={`${st.name}, open the board`}>
+            <button
+              type="button"
+              className="st"
+              key={s.stage}
+              onClick={toBoard}
+              aria-label={`${st.name}, open the board`}
+            >
               {i > 0 && (
                 <span className="sep" aria-hidden="true">
                   ›
@@ -57,11 +67,15 @@ export function OpenPipelineBar({ open }: { open: Dashboard["open"] }) {
         })}
         <div className="tot">
           <div className="k">Open total, {plural(open.count, "deal")}</div>
-          <div className="v" data-testid="open-total">{formatMoney(open.value)}</div>
+          <div className="v" data-testid="open-total">
+            {formatMoney(open.value)}
+          </div>
           <div className="k" style={{ marginTop: 8 }}>
             Expected revenue
           </div>
-          <div className="v" data-testid="open-expected-total">{formatMoney(open.expected)}</div>
+          <div className="v" data-testid="open-expected-total">
+            {formatMoney(open.expected)}
+          </div>
           {open.late > 0 && (
             <Link className="late" to="/pipeline?filter=late">
               <AlertTriangle className="ico" aria-hidden="true" />

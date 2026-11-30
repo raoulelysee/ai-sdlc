@@ -12,17 +12,14 @@ _deal = deals.alias("ad")
 
 
 def _base():
-    return (
-        select(
-            activities,
-            _contact.c.name.label("contact_name"),
-            _deal.c.name.label("deal_name"),
-            _deal.c.stage.label("deal_stage"),
-        )
-        .select_from(
-            activities
-            .outerjoin(_contact, _contact.c.id == activities.c.contact_id)
-            .outerjoin(_deal, _deal.c.id == activities.c.deal_id)
+    return select(
+        activities,
+        _contact.c.name.label("contact_name"),
+        _deal.c.name.label("deal_name"),
+        _deal.c.stage.label("deal_stage"),
+    ).select_from(
+        activities.outerjoin(_contact, _contact.c.id == activities.c.contact_id).outerjoin(
+            _deal, _deal.c.id == activities.c.deal_id
         )
     )
 

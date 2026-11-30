@@ -22,4 +22,17 @@ Run `npm test` from the repo root before calling any work done. It runs, in orde
 
 It runs every suite even if one fails, prints a summary with PASS/FAIL and the passed/failed counts for each suite, and exits non-zero if any suite fails. Extra arguments go to Playwright (e.g. `npm test -- --grep "pipeline"`). Playwright starts its own backend and frontend on test ports, so no dev server is needed.
 
+## Checks
+
+Run `npm run check` from the repo root before calling any work done; it must pass. It runs every step even if one fails, prints a PASS/FAIL summary and exits non-zero if any step fails:
+
+- Prettier and ESLint for the frontend (TypeScript, React Hooks and accessibility rules)
+- ruff format and ruff check for the backend
+- a maximum cyclomatic complexity of 15 per function (ESLint `complexity`, ruff `C901`)
+- tsc for the frontend and ty for the backend
+- gitleaks over the working tree and the git history (only the git-ignored `.env` and installed or generated folders are allowed, see `.gitleaks.toml`); needs `gitleaks` on your PATH
+- `npm test`, failing below 80% unit test coverage
+
+`npm run check:quick` runs the same without the end-to-end tests. `npm run format` fixes the formatting. Don't weaken a rule or silence a finding (no `eslint-disable`, `noqa`, `type: ignore`); if a rule doesn't suit the project, ask the owner first.
+
 Update `docs/STATUS.md` when you finish a piece of work

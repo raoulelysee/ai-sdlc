@@ -19,7 +19,9 @@ test("When defaults to now; the follow-up date is optional; types are Note, Call
   renderApp(<ActivityForm links={{ contact_id: 1 }} onClose={() => {}} />);
   expect(screen.getByLabelText("When")).toHaveValue("2026-11-18T10:00");
   expect(screen.getByLabelText("Follow-up date (optional)")).toHaveValue("");
-  const types = within(screen.getByLabelText("Type")).getAllByRole("option").map((o) => o.textContent);
+  const types = within(screen.getByLabelText("Type"))
+    .getAllByRole("option")
+    .map((o) => o.textContent);
   expect(types).toEqual(["Note", "Call", "Email"]);
 
   await user.selectOptions(screen.getByLabelText("Type"), "call");

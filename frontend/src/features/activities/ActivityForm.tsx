@@ -12,7 +12,15 @@ export interface ActivityLinks {
 const TYPE_NAMES: Record<string, string> = { note: "Note", call: "Call", email: "Email" };
 
 /** Log or edit a note, call or email, with an optional follow-up date (R6.4). */
-export function ActivityForm({ record, links, onClose }: { record?: Activity; links?: ActivityLinks; onClose: () => void }) {
+export function ActivityForm({
+  record,
+  links,
+  onClose,
+}: {
+  record?: Activity;
+  links?: ActivityLinks;
+  onClose: () => void;
+}) {
   const save = useSaveActivity();
   return (
     <RecordForm
@@ -26,7 +34,7 @@ export function ActivityForm({ record, links, onClose }: { record?: Activity; li
         follow_up_date: record?.follow_up_date ?? "",
       }}
       save={(values) => save.mutateAsync({ id: record?.id, values: record ? values : { ...values, ...links } })}
-      savedMessage={(v) => `${TYPE_NAMES[v.type] ?? "Activity"} saved`}
+      savedMessage={(v) => `${TYPE_NAMES[String(v.type)] ?? "Activity"} saved`}
       onClose={onClose}
     >
       {(form) => (

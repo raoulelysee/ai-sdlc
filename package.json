@@ -13,10 +13,14 @@
     "dev": "node scripts/dev.mjs",
     "test": "node scripts/test.mjs",
     "seed": "uv run python -m backend.seed --reset",
-    "perf": "playwright test --project=perf"
+    "perf": "playwright test --project=perf",
+    "check": "node scripts/check.mjs",
+    "check:quick": "node scripts/check.mjs --quick",
+    "format": "prettier --write frontend && uv run ruff format backend && uv run ruff check --select I --fix backend"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",
-    "concurrently": "9.2.5"
+    "concurrently": "9.2.5",
+    "prettier": "3.10.1"
   }
 }

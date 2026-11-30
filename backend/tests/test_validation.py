@@ -5,8 +5,15 @@ from pathlib import Path
 
 import pytest
 
-DATA = json.loads((Path(__file__).resolve().parents[2] / "shared" / "validation-cases.json").read_text(encoding="utf-8"))
-ENDPOINTS = {"organization": "/api/organizations", "contact": "/api/contacts", "deal": "/api/deals", "activity": "/api/activities"}
+DATA = json.loads(
+    (Path(__file__).resolve().parents[2] / "shared" / "validation-cases.json").read_text(encoding="utf-8")
+)
+ENDPOINTS = {
+    "organization": "/api/organizations",
+    "contact": "/api/contacts",
+    "deal": "/api/deals",
+    "activity": "/api/activities",
+}
 
 
 def _label(case):
@@ -40,15 +47,18 @@ def test_errors_all_at_once(client):
 HUGE = 10**20  # larger than any SQLite integer
 
 
-@pytest.mark.parametrize("method, path", [
-    ("GET", f"/api/deals/{HUGE}"),
-    ("GET", f"/api/contacts/{HUGE}/delete-impact"),
-    ("PATCH", f"/api/organizations/{HUGE}"),
-    ("DELETE", f"/api/activities/{HUGE}"),
-    ("POST", f"/api/deals/{HUGE}/move"),
-    ("GET", "/api/deals/0"),
-    ("GET", "/api/deals/abc"),
-])
+@pytest.mark.parametrize(
+    "method, path",
+    [
+        ("GET", f"/api/deals/{HUGE}"),
+        ("GET", f"/api/contacts/{HUGE}/delete-impact"),
+        ("PATCH", f"/api/organizations/{HUGE}"),
+        ("DELETE", f"/api/activities/{HUGE}"),
+        ("POST", f"/api/deals/{HUGE}/move"),
+        ("GET", "/api/deals/0"),
+        ("GET", "/api/deals/abc"),
+    ],
+)
 def test_impossible_record_id_is_not_found(client, method, path):
     response = client.request(method, path, json={"stage": "new"} if method in ("POST", "PATCH") else None)
     assert response.status_code == 404

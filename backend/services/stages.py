@@ -6,8 +6,12 @@ from ..db import OPEN_STAGES
 
 PROBABILITY = {"new": 10, "qualified": 25, "proposal": 50, "negotiation": 75, "won": 100, "lost": 0}
 STAGE_NAMES = {
-    "new": "New", "qualified": "Qualified", "proposal": "Proposal",
-    "negotiation": "Negotiation", "won": "Won", "lost": "Lost",
+    "new": "New",
+    "qualified": "Qualified",
+    "proposal": "Proposal",
+    "negotiation": "Negotiation",
+    "won": "Won",
+    "lost": "Lost",
 }
 
 

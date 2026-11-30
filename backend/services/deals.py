@@ -47,16 +47,18 @@ def stage_change_values(old: dict, new_stage: str, sent: dict, today: date) -> d
 
 def log_stage_change(conn: Connection, deal_id: int, contact_id: int | None, old: str, new: str) -> None:
     now = clock.now()
-    conn.execute(insert(activities).values(
-        type="stage_change",
-        contact_id=contact_id,
-        deal_id=deal_id,
-        description=f"Moved from {STAGE_NAMES[old]} to {STAGE_NAMES[new]}",
-        occurred_at=now,
-        done=False,
-        created_at=now,
-        updated_at=now,
-    ))
+    conn.execute(
+        insert(activities).values(
+            type="stage_change",
+            contact_id=contact_id,
+            deal_id=deal_id,
+            description=f"Moved from {STAGE_NAMES[old]} to {STAGE_NAMES[new]}",
+            occurred_at=now,
+            done=False,
+            created_at=now,
+            updated_at=now,
+        )
+    )
 
 
 def update_deal(conn: Connection, deal_id: int, sent: dict) -> None:
@@ -82,11 +84,13 @@ def update_deal(conn: Connection, deal_id: int, sent: dict) -> None:
 
 
 def _column(conn: Connection, stage: str, exclude: int) -> list:
-    return list(conn.execute(
-        select(deals.c.id, deals.c.position)
-        .where(deals.c.stage == stage, deals.c.id != exclude)
-        .order_by(deals.c.position, deals.c.id)
-    ).mappings())
+    return list(
+        conn.execute(
+            select(deals.c.id, deals.c.position)
+            .where(deals.c.stage == stage, deals.c.id != exclude)
+            .order_by(deals.c.position, deals.c.id)
+        ).mappings()
+    )
 
 
 def renumber(conn: Connection, stage: str, exclude: int) -> None:
@@ -96,12 +100,10 @@ def renumber(conn: Connection, stage: str, exclude: int) -> None:
 
 def position_between(before: float | None, after: float | None) -> float:
     """The midpoint rule shared with the browser (lib/pipeline.ts)."""
-    if before is None and after is None:
-        return 1.0
+    if after is None:
+        return 1.0 if before is None else before + 1.0
     if before is None:
         return after - 1.0
-    if after is None:
-        return before + 1.0
     return (before + after) / 2
 
 

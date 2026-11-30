@@ -54,8 +54,12 @@ function DashboardSkeleton() {
         <Skeleton style={{ height: 80 }} />
       </div>
       <div className="row">
-        <div className="panel p"><Skeleton style={{ height: 260 }} /></div>
-        <div className="panel p"><Skeleton style={{ height: 260 }} /></div>
+        <div className="panel p">
+          <Skeleton style={{ height: 260 }} />
+        </div>
+        <div className="panel p">
+          <Skeleton style={{ height: 260 }} />
+        </div>
       </div>
     </div>
   );

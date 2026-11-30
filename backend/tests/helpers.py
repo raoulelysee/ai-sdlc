@@ -28,4 +28,4 @@ def activity_rows(engine):
         return {r["id"]: dict(r) for r in conn.execute(select(activities)).mappings()}
 
 
-__all__ = ["table_hash", "row", "activity_rows", "activities", "contacts", "deals", "organizations"]
+__all__ = ["activities", "activity_rows", "contacts", "deals", "organizations", "row", "table_hash"]

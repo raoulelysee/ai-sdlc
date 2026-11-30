@@ -1,13 +1,13 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState, type ReactNode } from "react";
-import { useForm, type UseFormReturn } from "react-hook-form";
+import { useForm, type Resolver, type UseFormReturn } from "react-hook-form";
 import type { ZodTypeAny } from "zod";
 import { FieldErrors } from "../../api/client";
 import { SidePanel } from "../../components/ui/SidePanel";
 import { useToast } from "../../components/ui/Toast";
 import { forApi } from "../../schemas";
 
-export type FormValues = Record<string, any>;
+export type FormValues = Record<string, unknown>;
 
 /**
  * Side-panel form shared by every record (R5.1, R5.2): checked as you leave each field and on save,
@@ -35,7 +35,7 @@ export function RecordForm({
   const toast = useToast();
   const [formError, setFormError] = useState<string | null>(null);
   const form = useForm<FormValues>({
-    resolver: zodResolver(schema as any) as any,
+    resolver: zodResolver(schema) as Resolver<FormValues>,
     defaultValues,
     mode: "onTouched",
   });

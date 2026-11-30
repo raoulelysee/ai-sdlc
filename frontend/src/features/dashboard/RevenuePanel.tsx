@@ -25,12 +25,16 @@ export function RevenuePanel({ data, chartWidth }: { data: Dashboard; chartWidth
     <section className="hero panel" aria-label="Revenue">
       <div>
         <div className="k">Revenue won, last 12 months · USD</div>
-        <div className="big" data-testid="revenue-12m">{formatMoney(data.revenue_12m)}</div>
+        <div className="big" data-testid="revenue-12m">
+          {formatMoney(data.revenue_12m)}
+        </div>
         <div className="sub">{data.won_12m === 1 ? "1 deal won" : `${data.won_12m} deals won`}</div>
         <div className="stats">
           <div>
             <div className="k">This month so far</div>
-            <div className="v" data-testid="this-month">{formatMoney(data.this_month)}</div>
+            <div className="v" data-testid="this-month">
+              {formatMoney(data.this_month)}
+            </div>
             <span className="up">
               <Arrow className="ico" aria-hidden="true" />
               {comparisonText(data.this_month, data.last_month, previousMonthName(data.months))}
@@ -42,7 +46,9 @@ export function RevenuePanel({ data, chartWidth }: { data: Dashboard; chartWidth
               <div className="v none">No closed deals yet</div>
             ) : (
               <>
-                <div className="v" data-testid="win-rate">{data.win_rate}%</div>
+                <div className="v" data-testid="win-rate">
+                  {data.win_rate}%
+                </div>
                 <span className="up">
                   {data.won_12m} won · {data.lost_12m} lost
                 </span>

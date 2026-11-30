@@ -22,7 +22,13 @@ test("stage changes have no edit or delete; open follow-ups show Mark done", asy
   expect(within(f1).getByRole("button", { name: /Delete/ })).toBeInTheDocument();
   expect(within(f1).getByText(/1 day late/)).toBeInTheDocument();
   await user.click(within(f1).getByRole("button", { name: "Mark done" }));
-  await vi.waitFor(() => expect(requests.find((r) => r.method === "PATCH")).toEqual({ method: "PATCH", path: "/api/activities/1", body: { done: true } }));
+  await vi.waitFor(() =>
+    expect(requests.find((r) => r.method === "PATCH")).toEqual({
+      method: "PATCH",
+      path: "/api/activities/1",
+      body: { done: true },
+    }),
+  );
 
   const f5 = item(/Sent Bravo revised quote/); // done follow-up
   expect(within(f5).queryByRole("button", { name: "Mark done" })).toBeNull();

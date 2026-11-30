@@ -33,7 +33,10 @@ export const useDashboard = (today: string) =>
   useQuery({ queryKey: dashboardKey(today), queryFn: () => api<Dashboard>("GET", `/dashboard?today=${today}`) });
 
 export const useOrganization = (id: number) =>
-  useQuery({ queryKey: keys.one("organizations", id), queryFn: () => api<OrganizationPage>("GET", `/organizations/${id}`) });
+  useQuery({
+    queryKey: keys.one("organizations", id),
+    queryFn: () => api<OrganizationPage>("GET", `/organizations/${id}`),
+  });
 export const useContact = (id: number) =>
   useQuery({ queryKey: keys.one("contacts", id), queryFn: () => api<ContactPage>("GET", `/contacts/${id}`) });
 export const useDeal = (id: number) =>

@@ -32,8 +32,12 @@ def contact_impact(conn: Connection, contact_id: int) -> dict:
     _exists(conn, contacts, contact_id, "Contact")
     return {
         "deals": _count(conn, deals, deals.c.contact_id == contact_id),
-        "activities": _count(conn, activities, and_(activities.c.contact_id == contact_id, activities.c.deal_id.is_(None))),
-        "kept_activities": _count(conn, activities, and_(activities.c.contact_id == contact_id, activities.c.deal_id.is_not(None))),
+        "activities": _count(
+            conn, activities, and_(activities.c.contact_id == contact_id, activities.c.deal_id.is_(None))
+        ),
+        "kept_activities": _count(
+            conn, activities, and_(activities.c.contact_id == contact_id, activities.c.deal_id.is_not(None))
+        ),
     }
 
 
@@ -49,11 +53,15 @@ def deal_impact(conn: Connection, deal_id: int) -> dict:
     _exists(conn, deals, deal_id, "Deal")
     return {
         "activities": _count(conn, activities, _goes_with_deal(deal_id)),
-        "kept_activities": _count(conn, activities, and_(
-            activities.c.deal_id == deal_id,
-            activities.c.contact_id.is_not(None),
-            activities.c.type != "stage_change",
-        )),
+        "kept_activities": _count(
+            conn,
+            activities,
+            and_(
+                activities.c.deal_id == deal_id,
+                activities.c.contact_id.is_not(None),
+                activities.c.type != "stage_change",
+            ),
+        ),
     }
 
 

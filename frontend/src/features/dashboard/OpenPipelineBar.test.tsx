@@ -20,7 +20,9 @@ test("segment widths follow each stage's share of open value; the late line link
 test("an empty stage keeps a 4px stub and shows $0", () => {
   const open = {
     ...mini.dashboard.open,
-    stages: mini.dashboard.open.stages.map((s) => (s.stage === "qualified" ? { ...s, count: 0, value: 0, expected: 0, share: 0 } : s)),
+    stages: mini.dashboard.open.stages.map((s) =>
+      s.stage === "qualified" ? { ...s, count: 0, value: 0, expected: 0, share: 0 } : s,
+    ),
     late: 0,
   };
   renderApp(<OpenPipelineBar open={open} />);

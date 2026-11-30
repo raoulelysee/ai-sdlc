@@ -26,7 +26,11 @@ export function ToastHost({ children }: { children: ReactNode }) {
       <div className="toasts" role="status" aria-live="polite">
         {items.map((t) => (
           <div key={t.id} className={`toast${t.error ? " error" : ""}`} role={t.error ? "alert" : undefined}>
-            {t.error ? <AlertTriangle className="ico" aria-hidden="true" /> : <Check className="ico" aria-hidden="true" />}
+            {t.error ? (
+              <AlertTriangle className="ico" aria-hidden="true" />
+            ) : (
+              <Check className="ico" aria-hidden="true" />
+            )}
             <span>{t.message}</span>
           </div>
         ))}

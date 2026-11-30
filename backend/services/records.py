@@ -22,7 +22,8 @@ def organization_out(row) -> dict:
 def organization_list(conn: Connection, org_id: int | None = None) -> list[dict]:
     contact_counts = (
         select(contacts.c.organization_id.label("oid"), func.count().label("n"))
-        .group_by(contacts.c.organization_id).subquery()
+        .group_by(contacts.c.organization_id)
+        .subquery()
     )
     open_deal = deals.c.stage.in_(OPEN_STAGES)
     deal_figures = (
@@ -31,7 +32,8 @@ def organization_list(conn: Connection, org_id: int | None = None) -> list[dict]
             func.sum(case((open_deal, 1), else_=0)).label("n"),
             func.sum(case((open_deal, deals.c.value_cents), else_=0)).label("value"),
         )
-        .group_by(deals.c.organization_id).subquery()
+        .group_by(deals.c.organization_id)
+        .subquery()
     )
     query = (
         select(
@@ -41,9 +43,9 @@ def organization_list(conn: Connection, org_id: int | None = None) -> list[dict]
             func.coalesce(deal_figures.c.value, 0).label("open_value_cents"),
         )
         .select_from(
-            organizations
-            .outerjoin(contact_counts, contact_counts.c.oid == organizations.c.id)
-            .outerjoin(deal_figures, deal_figures.c.oid == organizations.c.id)
+            organizations.outerjoin(contact_counts, contact_counts.c.oid == organizations.c.id).outerjoin(
+                deal_figures, deal_figures.c.oid == organizations.c.id
+            )
         )
         .order_by(organizations.c.name, organizations.c.id)
     )
@@ -113,9 +115,9 @@ def deal_list(conn: Connection, today: date, *where) -> list[dict]:
             contacts.c.name.label("contact_name"),
         )
         .select_from(
-            deals
-            .outerjoin(organizations, organizations.c.id == deals.c.organization_id)
-            .outerjoin(contacts, contacts.c.id == deals.c.contact_id)
+            deals.outerjoin(organizations, organizations.c.id == deals.c.organization_id).outerjoin(
+                contacts, contacts.c.id == deals.c.contact_id
+            )
         )
         .where(*where)
         .order_by(STAGE_ORDER, deals.c.position, deals.c.id)

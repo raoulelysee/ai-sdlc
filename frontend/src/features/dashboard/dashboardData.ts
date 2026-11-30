@@ -2,7 +2,20 @@ import type { MonthFigures } from "../../api/types";
 import { formatMoney } from "../../lib/money";
 import { shortMonthName } from "../../lib/dates";
 
-const LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const LONG = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
 
 export interface ChartPoint {
   key: string; // "2026-11"

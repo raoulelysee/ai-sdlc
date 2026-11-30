@@ -18,13 +18,22 @@ export function OrganizationPage() {
   const navigate = useNavigate();
   const [deleting, setDeleting] = useState(false);
 
-  if (error) return error instanceof ApiError && error.status === 404 ? <NotFound what="organization" /> : <LoadError what="this organization" />;
+  if (error)
+    return error instanceof ApiError && error.status === 404 ? (
+      <NotFound what="organization" />
+    ) : (
+      <LoadError what="this organization" />
+    );
   if (!org) return <RecordSkeleton />;
 
   return (
     <>
       <PageTitle title={org.name}>
-        <EditDeleteButtons name={org.name} onEdit={() => forms.openOrganization(org)} onDelete={() => setDeleting(true)} />
+        <EditDeleteButtons
+          name={org.name}
+          onEdit={() => forms.openOrganization(org)}
+          onDelete={() => setDeleting(true)}
+        />
         <button className="btn btn-primary" onClick={() => forms.openDeal(undefined, { organization_id: org.id })}>
           <Plus className="ico" aria-hidden="true" />
           New deal
@@ -46,7 +55,10 @@ export function OrganizationPage() {
             title="Contacts"
             sub={org.contacts.length}
             action={
-              <button className="btn btn-quiet btn-sm" onClick={() => forms.openContact(undefined, { organization_id: org.id })}>
+              <button
+                className="btn btn-quiet btn-sm"
+                onClick={() => forms.openContact(undefined, { organization_id: org.id })}
+              >
                 <Plus className="ico" aria-hidden="true" />
                 New contact
               </button>
@@ -63,7 +75,12 @@ export function OrganizationPage() {
         </Section>
       </div>
       {deleting && (
-        <DeleteDialog kind="organizations" record={org} onClose={() => setDeleting(false)} onDeleted={() => navigate("/organizations")} />
+        <DeleteDialog
+          kind="organizations"
+          record={org}
+          onClose={() => setDeleting(false)}
+          onDeleted={() => navigate("/organizations")}
+        />
       )}
     </>
   );

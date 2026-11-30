@@ -12,27 +12,42 @@ export interface DealInitial {
   stage?: StageKey;
 }
 
+const idField = (id: number | null | undefined) => (id ? String(id) : "");
+
+function dealDefaults(record: Deal | undefined, initial: DealInitial | undefined) {
+  if (record) {
+    return {
+      name: record.name,
+      organization_id: idField(record.organization_id),
+      contact_id: idField(record.contact_id),
+      stage: record.stage,
+      value: String(record.value),
+      probability: String(record.probability),
+      close_date: record.close_date ?? "",
+    };
+  }
+  const stage = initial?.stage ?? "new";
+  return {
+    name: "",
+    organization_id: idField(initial?.organization_id),
+    contact_id: idField(initial?.contact_id),
+    stage,
+    value: "",
+    probability: String(stageOf(stage).probability),
+    close_date: "",
+  };
+}
+
 export function DealForm({ record, initial, onClose }: { record?: Deal; initial?: DealInitial; onClose: () => void }) {
   const save = useSaveRecord<Deal>("deals");
   const typedProbability = useRef(false);
-  const startStage = record?.stage ?? initial?.stage ?? "new";
-  const orgId = record?.organization_id ?? initial?.organization_id;
-  const contactId = record?.contact_id ?? initial?.contact_id;
 
   return (
     <RecordForm
       title={record ? "Edit deal" : "New deal"}
       schema={dealSchema}
       editing={!!record}
-      defaultValues={{
-        name: record?.name ?? "",
-        organization_id: orgId ? String(orgId) : "",
-        contact_id: contactId ? String(contactId) : "",
-        stage: startStage,
-        value: record ? String(record.value) : "",
-        probability: String(record?.probability ?? stageOf(startStage).probability),
-        close_date: record?.close_date ?? "",
-      }}
+      defaultValues={dealDefaults(record, initial)}
       save={(values) => save.mutateAsync({ id: record?.id, values })}
       savedMessage={(v) => `${v.name} saved`}
       onClose={onClose}
@@ -88,7 +103,15 @@ export function DealForm({ record, initial, onClose }: { record?: Deal; initial?
             </div>
             <div className="field-row">
               <Field form={form} name="value" label="Value, USD">
-                {(p) => <input className="input mono" inputMode="decimal" placeholder="0" {...p} {...form.register("value")} />}
+                {(p) => (
+                  <input
+                    className="input mono"
+                    inputMode="decimal"
+                    placeholder="0"
+                    {...p}
+                    {...form.register("value")}
+                  />
+                )}
               </Field>
               <Field form={form} name="close_date" label="Close date">
                 {(p) => <input className="input mono" type="date" {...p} {...form.register("close_date")} />}

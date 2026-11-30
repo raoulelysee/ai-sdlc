@@ -32,7 +32,9 @@ def test_contact_delete(client, engine):
 
 def test_contact_delete_removes_own_activities(client, engine):
     assert client.get(f"/api/contacts/{CONTACT['Sam Okoro']}/delete-impact").json() == {
-        "deals": 0, "activities": 1, "kept_activities": 0,
+        "deals": 0,
+        "activities": 1,
+        "kept_activities": 0,
     }
     client.delete(f"/api/contacts/{CONTACT['Sam Okoro']}")
     assert ACT["N1"] not in activity_rows(engine)
@@ -50,9 +52,15 @@ def test_deal_delete(client, engine):
 
 def test_deal_delete_keeps_contact_activities(client, engine):
     """A note linked to both the deal and a contact stays with the contact."""
-    note = client.post("/api/activities", json={
-        "type": "note", "description": "Shared note", "contact_id": CONTACT["Dana Ruiz"], "deal_id": DEAL["Echo"],
-    }).json()
+    note = client.post(
+        "/api/activities",
+        json={
+            "type": "note",
+            "description": "Shared note",
+            "contact_id": CONTACT["Dana Ruiz"],
+            "deal_id": DEAL["Echo"],
+        },
+    ).json()
     assert client.get(f"/api/deals/{DEAL['Echo']}/delete-impact").json() == {"activities": 1, "kept_activities": 1}
     client.delete(f"/api/deals/{DEAL['Echo']}")
     kept = activity_rows(engine)[note["id"]]

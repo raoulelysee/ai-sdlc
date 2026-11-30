@@ -22,6 +22,7 @@ def create_app(db_file: Path | None = None) -> FastAPI:
         create_tables(engine)
         if is_new:
             from .seed import seed_sample
+
             seed_sample(engine)
         yield
         engine.dispose()
@@ -42,11 +43,13 @@ def create_app(db_file: Path | None = None) -> FastAPI:
         return {"status": "ok"}
 
     from .routers import activities, contacts, dashboard, deals, organizations, pipeline
+
     for module in (organizations, contacts, deals, pipeline, activities, dashboard):
         app.include_router(module.router, prefix="/api")
 
     if os.environ.get("ACCOUNTABLE_TEST") == "1":
         from .routers import testing
+
         app.include_router(testing.router, prefix="/api")
 
     return app

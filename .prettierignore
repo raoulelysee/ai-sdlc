@@ -1,0 +1,13 @@
+node_modules
+dist
+coverage
+test-results
+playwright-report
+.venv
+data
+perf
+course
+community_contributions
+docs/mockups
+package-lock.json
+uv.lock

@@ -20,7 +20,12 @@ export function DealPage() {
   const navigate = useNavigate();
   const [deleting, setDeleting] = useState(false);
 
-  if (error) return error instanceof ApiError && error.status === 404 ? <NotFound what="deal" /> : <LoadError what="this deal" />;
+  if (error)
+    return error instanceof ApiError && error.status === 404 ? (
+      <NotFound what="deal" />
+    ) : (
+      <LoadError what="this deal" />
+    );
   if (!deal) return <RecordSkeleton />;
   const late = isLate(deal.stage, deal.close_date, localToday());
 
@@ -74,7 +79,14 @@ export function DealPage() {
           <Timeline activities={deal.timeline} />
         </Section>
       </div>
-      {deleting && <DeleteDialog kind="deals" record={deal} onClose={() => setDeleting(false)} onDeleted={() => navigate("/deals")} />}
+      {deleting && (
+        <DeleteDialog
+          kind="deals"
+          record={deal}
+          onClose={() => setDeleting(false)}
+          onDeleted={() => navigate("/deals")}
+        />
+      )}
     </>
   );
 }

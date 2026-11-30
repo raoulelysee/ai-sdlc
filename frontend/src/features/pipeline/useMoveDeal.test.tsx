@@ -31,7 +31,13 @@ test("optimistic: the cache changes before the server answers", async () => {
   server.use(
     http.post("/api/deals/:id/move", async () => {
       await held;
-      return HttpResponse.json({ ...mini.deals[2], stage: "negotiation", probability: 75, expected: 30000, position: 2 });
+      return HttpResponse.json({
+        ...mini.deals[2],
+        stage: "negotiation",
+        probability: 75,
+        expected: 30000,
+        position: 2,
+      });
     }),
   );
   const { hook, cached } = setup();

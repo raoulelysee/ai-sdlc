@@ -51,7 +51,14 @@ describe(`pipeline in ${process.env.TZ}`, () => {
   test("a move applies the stage rules to the card", () => {
     const moved = applyMove(mini.deals, { id: 1, stage: "won", before_id: 5, after_id: 6 }, localToday());
     const alpha = moved.find((d) => d.id === 1)!;
-    expect(alpha).toMatchObject({ stage: "won", probability: 100, close_date: "2026-11-18", position: 1.5, expected: 10000, late: false });
+    expect(alpha).toMatchObject({
+      stage: "won",
+      probability: 100,
+      close_date: "2026-11-18",
+      position: 1.5,
+      expected: 10000,
+      late: false,
+    });
     expect(columns(moved).won).toEqual([5, 1, 6, 8, 9]);
 
     const reopened = applyMove(mini.deals, { id: 5, stage: "negotiation", before_id: 4, after_id: null }, localToday());

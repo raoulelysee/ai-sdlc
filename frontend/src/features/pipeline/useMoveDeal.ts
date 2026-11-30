@@ -17,7 +17,11 @@ export function useMoveDeal() {
 
   return useMutation({
     mutationFn: (move: Move) =>
-      api<Deal>("POST", `/deals/${move.id}/move`, { stage: move.stage, before_id: move.before_id, after_id: move.after_id }),
+      api<Deal>("POST", `/deals/${move.id}/move`, {
+        stage: move.stage,
+        before_id: move.before_id,
+        after_id: move.after_id,
+      }),
     onMutate: async (move) => {
       await client.cancelQueries({ queryKey: listKey, exact: true });
       const snapshot = client.getQueryData<Deal[]>(listKey);

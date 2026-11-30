@@ -76,7 +76,8 @@ def test_seed_shape():
     window_start = window_start.replace(day=1)
     closed_months = {
         (d["close_date"].year, d["close_date"].month)
-        for d in deals if d["stage"] in ("won", "lost") and d["close_date"] >= window_start
+        for d in deals
+        if d["stage"] in ("won", "lost") and d["close_date"] >= window_start
     }
     assert len(closed_months) >= 10
     open_deals = [d for d in deals if d["stage"] not in ("won", "lost")]
@@ -132,8 +133,12 @@ def test_seed_large(tmp_path, monkeypatch):
     elapsed = time.perf_counter() - started
     engine = make_engine(tmp_path / "large.db")
     from backend.db import activities, contacts, deals
+
     with engine.connect() as conn:
-        counts = [conn.execute(select(func.count()).select_from(t)).scalar() for t in (organizations, contacts, deals, activities)]
+        counts = [
+            conn.execute(select(func.count()).select_from(t)).scalar()
+            for t in (organizations, contacts, deals, activities)
+        ]
     engine.dispose()
     assert counts == [1000, 5000, 2000, 20000]
     assert elapsed < 60

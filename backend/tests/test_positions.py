@@ -13,7 +13,9 @@ def board(empty_client):
     org = client.post("/api/organizations", json={"name": "Board Org"}).json()["id"]
     ids = {}
     for name in ("A", "B", "C"):
-        ids[name] = client.post("/api/deals", json={"name": name, "organization_id": org, "stage": "proposal"}).json()["id"]
+        ids[name] = client.post("/api/deals", json={"name": name, "organization_id": org, "stage": "proposal"}).json()[
+            "id"
+        ]
     for name in ("D",):
         ids[name] = client.post("/api/deals", json={"name": name, "organization_id": org, "stage": "new"}).json()["id"]
     engine = client.app.state.engine
@@ -82,7 +84,7 @@ def test_many_drops_renumber(board):
     with client.app.state.engine.connect() as conn:
         a_pos = conn.execute(select(deals.c.position).where(deals.c.id == ids["A"])).scalar()
     assert a_pos == 1.0
-    assert len(set(d["position"] for d in client.get("/api/deals").json() if d["stage"] == "proposal")) == 103
+    assert len({d["position"] for d in client.get("/api/deals").json() if d["stage"] == "proposal"}) == 103
 
 
 def test_neighbours_must_match_stage(board):

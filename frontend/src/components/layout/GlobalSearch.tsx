@@ -25,19 +25,60 @@ export function GlobalSearch() {
   const [active, setActive] = useState(0);
   const listId = useId();
 
-  const orgs = useQuery({ queryKey: keys.list("organizations"), queryFn: () => api<Organization[]>("GET", "/organizations"), enabled: used });
-  const contacts = useQuery({ queryKey: keys.list("contacts"), queryFn: () => api<Contact[]>("GET", "/contacts"), enabled: used });
+  const orgs = useQuery({
+    queryKey: keys.list("organizations"),
+    queryFn: () => api<Organization[]>("GET", "/organizations"),
+    enabled: used,
+  });
+  const contacts = useQuery({
+    queryKey: keys.list("contacts"),
+    queryFn: () => api<Contact[]>("GET", "/contacts"),
+    enabled: used,
+  });
   const deals = useQuery({ queryKey: keys.list("deals"), queryFn: () => api<Deal[]>("GET", "/deals"), enabled: used });
 
   const hits = useMemo<Hit[]>(() => {
     const q = query.trim().toLowerCase();
     if (!q) return [];
     const pick = <T,>(rows: T[] | undefined, name: (r: T) => string, make: (r: T) => Hit) =>
-      (rows ?? []).filter((r) => name(r).toLowerCase().includes(q)).slice(0, 4).map(make);
+      (rows ?? [])
+        .filter((r) => name(r).toLowerCase().includes(q))
+        .slice(0, 4)
+        .map(make);
     return [
-      ...pick(orgs.data, (o) => o.name, (o) => ({ key: `o${o.id}`, label: o.name, hint: o.industry ?? "Organization", to: `/organizations/${o.id}`, kind: "organization" as const })),
-      ...pick(contacts.data, (c) => c.name, (c) => ({ key: `c${c.id}`, label: c.name, hint: c.organization_name ?? "Contact", to: `/contacts/${c.id}`, kind: "contact" as const })),
-      ...pick(deals.data, (d) => d.name, (d) => ({ key: `d${d.id}`, label: d.name, hint: d.organization_name ?? "Deal", to: `/deals/${d.id}`, kind: "deal" as const })),
+      ...pick(
+        orgs.data,
+        (o) => o.name,
+        (o) => ({
+          key: `o${o.id}`,
+          label: o.name,
+          hint: o.industry ?? "Organization",
+          to: `/organizations/${o.id}`,
+          kind: "organization" as const,
+        }),
+      ),
+      ...pick(
+        contacts.data,
+        (c) => c.name,
+        (c) => ({
+          key: `c${c.id}`,
+          label: c.name,
+          hint: c.organization_name ?? "Contact",
+          to: `/contacts/${c.id}`,
+          kind: "contact" as const,
+        }),
+      ),
+      ...pick(
+        deals.data,
+        (d) => d.name,
+        (d) => ({
+          key: `d${d.id}`,
+          label: d.name,
+          hint: d.organization_name ?? "Deal",
+          to: `/deals/${d.id}`,
+          kind: "deal" as const,
+        }),
+      ),
     ];
   }, [query, orgs.data, contacts.data, deals.data]);
 
@@ -88,7 +129,13 @@ export function GlobalSearch() {
         />
       </label>
       {showList && (
-        <ul id={listId} role="listbox" aria-label="Search results" className="picker-pop picker-list" style={{ position: "absolute", top: 42, right: 0, width: 340, listStyle: "none" }}>
+        <ul
+          id={listId}
+          role="listbox"
+          aria-label="Search results"
+          className="picker-pop picker-list"
+          style={{ position: "absolute", top: 42, right: 0, width: 340, listStyle: "none" }}
+        >
           {hits.length === 0 && (
             <li className="none" role="presentation">
               Nothing matches "{query.trim()}"
@@ -97,10 +144,22 @@ export function GlobalSearch() {
           {hits.map((hit, i) => {
             const Icon = ICONS[hit.kind];
             return (
-              <li key={hit.key} role="option" aria-selected={i === active} onMouseEnter={() => setActive(i)} onMouseDown={(e) => e.preventDefault()} onClick={() => go(hit)} style={{ display: "flex", gap: 8, alignItems: "center" }}>
+              <li
+                key={hit.key}
+                role="option"
+                aria-selected={i === active}
+                onMouseEnter={() => setActive(i)}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => go(hit)}
+                onKeyDown={(e) => e.key === "Enter" && go(hit)}
+                tabIndex={-1}
+                style={{ display: "flex", gap: 8, alignItems: "center" }}
+              >
                 <Icon className="ico muted" aria-hidden="true" />
                 <span>{hit.label}</span>
-                <span className="muted" style={{ marginLeft: "auto", fontSize: 12 }}>{hit.hint}</span>
+                <span className="muted" style={{ marginLeft: "auto", fontSize: 12 }}>
+                  {hit.hint}
+                </span>
               </li>
             );
           })}

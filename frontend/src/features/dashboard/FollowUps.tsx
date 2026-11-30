@@ -62,7 +62,13 @@ function Row({ a, today, overdue, onDone }: { a: Activity; today: string; overdu
           </Link>
         ) : null}
       </div>
-      <button type="button" className="done" aria-label={`Mark done: ${a.description}`} title="Mark done" onClick={onDone}>
+      <button
+        type="button"
+        className="done"
+        aria-label={`Mark done: ${a.description}`}
+        title="Mark done"
+        onClick={onDone}
+      >
         <Check className="ico" aria-hidden="true" />
       </button>
     </li>

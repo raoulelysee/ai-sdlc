@@ -19,12 +19,14 @@ export function deleteMessage(kind: RecordKind, name: string, impact: unknown): 
     let text =
       `Delete ${name}? Their ${plural(i.deals, "deal")} will be kept with no main contact. ` +
       `Their ${plural(i.activities, "activity", "activities")} will be deleted.`;
-    if (i.kept_activities) text += ` ${plural(i.kept_activities, "activity", "activities")} also linked to a deal will stay with the deal.`;
+    if (i.kept_activities)
+      text += ` ${plural(i.kept_activities, "activity", "activities")} also linked to a deal will stay with the deal.`;
     return text;
   }
   const i = impact as DealImpact;
   let text = `Delete ${name}? Its ${plural(i.activities, "activity", "activities")} will be deleted.`;
-  if (i.kept_activities) text += ` ${plural(i.kept_activities, "activity", "activities")} also linked to a contact will stay with the contact.`;
+  if (i.kept_activities)
+    text += ` ${plural(i.kept_activities, "activity", "activities")} also linked to a contact will stay with the contact.`;
   return text;
 }
 
@@ -71,7 +73,9 @@ export function DeleteDialog({
       onConfirm={confirm}
       onCancel={onClose}
     >
-      <p>{impact.data ? deleteMessage(kind, record.name, impact.data) : `Checking what ${record.name} is linked to…`}</p>
+      <p>
+        {impact.data ? deleteMessage(kind, record.name, impact.data) : `Checking what ${record.name} is linked to…`}
+      </p>
     </ConfirmDialog>
   );
 }

@@ -17,7 +17,11 @@ test("R5.3 the organization picker searches, and arrow keys and Enter choose", a
   await within(list).findByText("Acme Corp");
 
   await user.type(search, "BLU");
-  expect(within(list).getAllByRole("option").map((o) => o.textContent)).toEqual(["Bluefin Travel · Hospitality"]);
+  expect(
+    within(list)
+      .getAllByRole("option")
+      .map((o) => o.textContent),
+  ).toEqual(["Bluefin Travel · Hospitality"]);
   await user.keyboard("{Enter}");
   expect(screen.queryByRole("listbox")).toBeNull();
   expect(screen.getByLabelText("Organization")).toHaveTextContent("Bluefin Travel");
@@ -39,7 +43,11 @@ test("R5.3 the contact picker works the same way", async () => {
   const list = screen.getByRole("listbox", { name: "contacts" });
   await within(list).findByText("Dana Ruiz");
   await user.type(search, "pri");
-  expect(within(list).getAllByRole("option").map((o) => o.textContent)).toEqual(["Priya Shah · Bluefin Travel"]);
+  expect(
+    within(list)
+      .getAllByRole("option")
+      .map((o) => o.textContent),
+  ).toEqual(["Priya Shah · Bluefin Travel"]);
   await user.keyboard("{Enter}");
   expect(screen.getByLabelText("Main contact")).toHaveTextContent("Priya Shah");
 });

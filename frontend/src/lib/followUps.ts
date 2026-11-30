@@ -10,7 +10,8 @@ export interface FollowUpGroups {
 export function followUpGroups(activities: Activity[], today: string): FollowUpGroups {
   const last = addDays(today, 7);
   const open = activities.filter((a) => a.follow_up_date && !a.done);
-  const byDate = (a: Activity, b: Activity) => (a.follow_up_date! < b.follow_up_date! ? -1 : a.follow_up_date! > b.follow_up_date! ? 1 : a.id - b.id);
+  const byDate = (a: Activity, b: Activity) =>
+    a.follow_up_date! < b.follow_up_date! ? -1 : a.follow_up_date! > b.follow_up_date! ? 1 : a.id - b.id;
   return {
     overdue: open.filter((a) => a.follow_up_date! < today).sort(byDate),
     upcoming: open.filter((a) => a.follow_up_date! >= today && a.follow_up_date! <= last).sort(byDate),

@@ -3,7 +3,8 @@ import * as mini from "../../test/miniBook";
 import { renderApp } from "../../test/render";
 import { DealsTable } from "./DealsPage";
 
-const rowOf = (name: string) => screen.getAllByRole("row").find((r) => within(r).queryAllByRole("cell")[0]?.textContent?.startsWith(name))!;
+const rowOf = (name: string) =>
+  screen.getAllByRole("row").find((r) => within(r).queryAllByRole("cell")[0]?.textContent?.startsWith(name))!;
 
 test("R4.5 late deals stand out; missing contact and organization read plainly", () => {
   const noOrg = { ...mini.deals[3], id: 50, name: "Loose", organization_id: null, organization_name: null };

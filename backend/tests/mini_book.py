@@ -26,10 +26,42 @@ ORGANIZATIONS = [
 ]
 
 CONTACTS = [
-    {"id": 1, "name": "Dana Ruiz", "email": "dana@acme.com", "phone": "(555) 010-1001", "job_title": "Head of Operations", "organization_id": 1, "status": "customer"},
-    {"id": 2, "name": "Tom Becker", "email": "tom@acme.com", "phone": None, "job_title": "IT Manager", "organization_id": 1, "status": "qualified"},
-    {"id": 3, "name": "Priya Shah", "email": "priya@bluefin.travel", "phone": None, "job_title": "Finance Director", "organization_id": 2, "status": "lead"},
-    {"id": 4, "name": "Sam Okoro", "email": None, "phone": None, "job_title": None, "organization_id": None, "status": "lead"},
+    {
+        "id": 1,
+        "name": "Dana Ruiz",
+        "email": "dana@acme.com",
+        "phone": "(555) 010-1001",
+        "job_title": "Head of Operations",
+        "organization_id": 1,
+        "status": "customer",
+    },
+    {
+        "id": 2,
+        "name": "Tom Becker",
+        "email": "tom@acme.com",
+        "phone": None,
+        "job_title": "IT Manager",
+        "organization_id": 1,
+        "status": "qualified",
+    },
+    {
+        "id": 3,
+        "name": "Priya Shah",
+        "email": "priya@bluefin.travel",
+        "phone": None,
+        "job_title": "Finance Director",
+        "organization_id": 2,
+        "status": "lead",
+    },
+    {
+        "id": 4,
+        "name": "Sam Okoro",
+        "email": None,
+        "phone": None,
+        "job_title": None,
+        "organization_id": None,
+        "status": "lead",
+    },
 ]
 
 # name, organization, contact, stage, dollars, close date, probability, position
@@ -45,26 +77,91 @@ _DEALS = [
     ("Hotel", 3, None, "won", 5_000, date(2025, 11, 30), 100, 4.0),
 ]
 DEALS = [
-    {"id": DEAL[n], "name": n, "organization_id": o, "contact_id": c, "stage": s, "value_cents": v * 100,
-     "close_date": d, "probability": p, "position": pos}
+    {
+        "id": DEAL[n],
+        "name": n,
+        "organization_id": o,
+        "contact_id": c,
+        "stage": s,
+        "value_cents": v * 100,
+        "close_date": d,
+        "probability": p,
+        "position": pos,
+    }
     for n, o, c, s, v, d, p, pos in _DEALS
 ]
 
 ACTIVITIES = [
-    {"id": 1, "type": "call", "contact_id": 1, "deal_id": None, "description": "Call Dana about seat count",
-     "occurred_at": datetime(2026, 11, 10, 10, 0), "follow_up_date": date(2026, 11, 17), "done": False},
-    {"id": 2, "type": "email", "contact_id": None, "deal_id": 3, "description": "Send Charlie proposal",
-     "occurred_at": datetime(2026, 11, 12, 11, 0), "follow_up_date": date(2026, 11, 18), "done": False},
-    {"id": 3, "type": "note", "contact_id": 3, "deal_id": 3, "description": "Priya wants a reference customer",
-     "occurred_at": datetime(2026, 11, 14, 9, 30), "follow_up_date": date(2026, 11, 25), "done": False},
-    {"id": 4, "type": "call", "contact_id": 2, "deal_id": None, "description": "Call Tom about the security review",
-     "occurred_at": datetime(2026, 11, 16, 9, 0), "follow_up_date": date(2026, 11, 26), "done": False},
-    {"id": 5, "type": "email", "contact_id": None, "deal_id": 2, "description": "Sent Bravo revised quote",
-     "occurred_at": datetime(2026, 10, 30, 15, 0), "follow_up_date": date(2026, 11, 1), "done": True},
-    {"id": 6, "type": "note", "contact_id": 4, "deal_id": None, "description": "Met Sam at the trade fair",
-     "occurred_at": datetime(2026, 11, 2, 14, 0), "follow_up_date": None, "done": False},
-    {"id": 7, "type": "stage_change", "contact_id": 1, "deal_id": 5, "description": "Moved from Negotiation to Won",
-     "occurred_at": datetime(2026, 11, 5, 16, 0), "follow_up_date": None, "done": False},
+    {
+        "id": 1,
+        "type": "call",
+        "contact_id": 1,
+        "deal_id": None,
+        "description": "Call Dana about seat count",
+        "occurred_at": datetime(2026, 11, 10, 10, 0),
+        "follow_up_date": date(2026, 11, 17),
+        "done": False,
+    },
+    {
+        "id": 2,
+        "type": "email",
+        "contact_id": None,
+        "deal_id": 3,
+        "description": "Send Charlie proposal",
+        "occurred_at": datetime(2026, 11, 12, 11, 0),
+        "follow_up_date": date(2026, 11, 18),
+        "done": False,
+    },
+    {
+        "id": 3,
+        "type": "note",
+        "contact_id": 3,
+        "deal_id": 3,
+        "description": "Priya wants a reference customer",
+        "occurred_at": datetime(2026, 11, 14, 9, 30),
+        "follow_up_date": date(2026, 11, 25),
+        "done": False,
+    },
+    {
+        "id": 4,
+        "type": "call",
+        "contact_id": 2,
+        "deal_id": None,
+        "description": "Call Tom about the security review",
+        "occurred_at": datetime(2026, 11, 16, 9, 0),
+        "follow_up_date": date(2026, 11, 26),
+        "done": False,
+    },
+    {
+        "id": 5,
+        "type": "email",
+        "contact_id": None,
+        "deal_id": 2,
+        "description": "Sent Bravo revised quote",
+        "occurred_at": datetime(2026, 10, 30, 15, 0),
+        "follow_up_date": date(2026, 11, 1),
+        "done": True,
+    },
+    {
+        "id": 6,
+        "type": "note",
+        "contact_id": 4,
+        "deal_id": None,
+        "description": "Met Sam at the trade fair",
+        "occurred_at": datetime(2026, 11, 2, 14, 0),
+        "follow_up_date": None,
+        "done": False,
+    },
+    {
+        "id": 7,
+        "type": "stage_change",
+        "contact_id": 1,
+        "deal_id": 5,
+        "description": "Moved from Negotiation to Won",
+        "occurred_at": datetime(2026, 11, 5, 16, 0),
+        "follow_up_date": None,
+        "done": False,
+    },
 ]
 
 

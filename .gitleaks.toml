@@ -1,0 +1,15 @@
+# gitleaks: the default rules, plus the folders that are git-ignored on purpose.
+# .env holds the real secrets and never reaches git; the others are installed or generated files.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Git-ignored files"
+paths = [
+  '''(^|/)\.env$''',
+  '''(^|/)node_modules/''',
+  '''(^|/)\.venv/''',
+  '''(^|/)\.git/''',
+  '''(^|/)(test-results|playwright-report|coverage|dist|data|perf|\.playwright-mcp)/''',
+  '''(^|/)__pycache__/''',
+]

@@ -1,16 +1,15 @@
 from datetime import date
 
-from fastapi import APIRouter, Depends, Query
-from sqlalchemy.engine import Engine
+from fastapi import APIRouter
 
 from ..services.dashboard import dashboard
-from . import check_today, engine_of
+from . import EngineDep, check_today
 
 router = APIRouter(tags=["dashboard"])
 
 
 @router.get("/dashboard")
-def read_dashboard(today: date | None = Query(None), engine: Engine = Depends(engine_of)):
+def read_dashboard(engine: EngineDep, today: date | None = None):
     """All dashboard figures in one request. The browser sends its local date as `today`."""
     with engine.connect() as conn:
         return dashboard(conn, check_today(today))

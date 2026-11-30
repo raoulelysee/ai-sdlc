@@ -42,7 +42,15 @@ function ChartTooltip({ active, payload, text }: TooltipProps<number, string> & 
 }
 
 /** R8.2: revenue won per month; one series, a soft gradient, a dashed last segment for the month so far. */
-export function RevenueChart({ points, width, height = 300 }: { points: ChartPoint[]; width?: number; height?: number }) {
+export function RevenueChart({
+  points,
+  width,
+  height = 300,
+}: {
+  points: ChartPoint[];
+  width?: number;
+  height?: number;
+}) {
   const last = points.length - 1;
   const data = points.map((p, i) => ({
     ...p,
@@ -51,7 +59,13 @@ export function RevenueChart({ points, width, height = 300 }: { points: ChartPoi
   }));
   return (
     <Sized width={width} height={height}>
-      <ComposedChart data={data} width={width} height={height} margin={{ top: 28, right: 64, bottom: 4, left: 4 }} accessibilityLayer>
+      <ComposedChart
+        data={data}
+        width={width}
+        height={height}
+        margin={{ top: 28, right: 64, bottom: 4, left: 4 }}
+        accessibilityLayer
+      >
         <defs>
           <linearGradient id="revenue-fill" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#06D6A0" stopOpacity={0.18} />
@@ -60,10 +74,39 @@ export function RevenueChart({ points, width, height = 300 }: { points: ChartPoi
         </defs>
         <CartesianGrid vertical={false} stroke={GRID} />
         <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={false} />
-        <YAxis tick={AXIS} tickLine={false} axisLine={false} tickCount={4} domain={[0, "auto"]} tickFormatter={shortMoney} width={56} />
-        <Tooltip content={<ChartTooltip text={lineTooltipText} />} cursor={{ stroke: "rgba(7, 59, 76, 0.35)", strokeWidth: 1 }} isAnimationActive={false} />
-        <Area type="monotone" dataKey="revenue" stroke="none" fill="url(#revenue-fill)" isAnimationActive={false} activeDot={false} />
-        <Line type="monotone" dataKey="solid" stroke={DEEP_GREEN} strokeWidth={2} strokeLinejoin="round" dot={false} activeDot={{ r: 4 }} isAnimationActive={false} connectNulls={false} />
+        <YAxis
+          tick={AXIS}
+          tickLine={false}
+          axisLine={false}
+          tickCount={4}
+          domain={[0, "auto"]}
+          tickFormatter={shortMoney}
+          width={56}
+        />
+        <Tooltip
+          content={<ChartTooltip text={lineTooltipText} />}
+          cursor={{ stroke: "rgba(7, 59, 76, 0.35)", strokeWidth: 1 }}
+          isAnimationActive={false}
+        />
+        <Area
+          type="monotone"
+          dataKey="revenue"
+          stroke="none"
+          fill="url(#revenue-fill)"
+          isAnimationActive={false}
+          activeDot={false}
+        />
+        <Line
+          type="monotone"
+          dataKey="solid"
+          stroke={DEEP_GREEN}
+          strokeWidth={2}
+          strokeLinejoin="round"
+          dot={false}
+          activeDot={{ r: 4 }}
+          isAnimationActive={false}
+          connectNulls={false}
+        />
         <Line
           type="monotone"
           dataKey="dashed"
@@ -94,14 +137,40 @@ export function RevenueChart({ points, width, height = 300 }: { points: ChartPoi
 }
 
 /** R8.3: deals won per month, the month so far lighter; lost appears in the tooltip. */
-export function DealsWonChart({ points, width, height = 260 }: { points: ChartPoint[]; width?: number; height?: number }) {
+export function DealsWonChart({
+  points,
+  width,
+  height = 260,
+}: {
+  points: ChartPoint[];
+  width?: number;
+  height?: number;
+}) {
   return (
     <Sized width={width} height={height}>
-      <BarChart data={points} width={width} height={height} margin={{ top: 22, right: 4, bottom: 4, left: 4 }} barCategoryGap={4} accessibilityLayer>
+      <BarChart
+        data={points}
+        width={width}
+        height={height}
+        margin={{ top: 22, right: 4, bottom: 4, left: 4 }}
+        barCategoryGap={4}
+        accessibilityLayer
+      >
         <CartesianGrid vertical={false} stroke={GRID} />
         <XAxis dataKey="initial" tick={AXIS} tickLine={false} axisLine={false} interval={0} />
-        <YAxis tick={AXIS} tickLine={false} axisLine={false} allowDecimals={false} width={28} domain={[0, (max: number) => Math.max(max, 1)]} />
-        <Tooltip content={<ChartTooltip text={barTooltipText} />} cursor={{ fill: "rgba(7, 59, 76, 0.04)" }} isAnimationActive={false} />
+        <YAxis
+          tick={AXIS}
+          tickLine={false}
+          axisLine={false}
+          allowDecimals={false}
+          width={28}
+          domain={[0, (max: number) => Math.max(max, 1)]}
+        />
+        <Tooltip
+          content={<ChartTooltip text={barTooltipText} />}
+          cursor={{ fill: "rgba(7, 59, 76, 0.04)" }}
+          isAnimationActive={false}
+        />
         <Bar dataKey="won" radius={[4, 4, 0, 0]} isAnimationActive={false}>
           {points.map((p) => (
             <Cell key={p.key} fill={p.soFar ? "rgba(6, 214, 160, 0.5)" : DEEP_GREEN} data-testid={`bar-${p.key}`} />

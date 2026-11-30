@@ -19,7 +19,9 @@ def _type_probability(client, name, value):
 
 
 def test_new_deal_takes_stage_probability(client):
-    response = client.post("/api/deals", json={"name": "Kilo", "organization_id": ORG["Acme Corp"], "stage": "proposal"})
+    response = client.post(
+        "/api/deals", json={"name": "Kilo", "organization_id": ORG["Acme Corp"], "stage": "proposal"}
+    )
     assert response.status_code == 201
     assert response.json()["probability"] == 50
 

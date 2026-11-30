@@ -14,13 +14,24 @@ export function OrganizationsPage() {
   return (
     <>
       <PageTitle title="Organizations" count={data?.length}>
-        <SearchBox label="Search organizations" placeholder="Search organizations" value={search} onChange={setSearch} />
+        <SearchBox
+          label="Search organizations"
+          placeholder="Search organizations"
+          value={search}
+          onChange={setSearch}
+        />
         <button className="btn btn-primary" onClick={() => forms.openOrganization()}>
           <Plus className="ico" aria-hidden="true" />
           New organization
         </button>
       </PageTitle>
-      {isError ? <LoadError what="organizations" /> : data ? <OrganizationsTable data={data} search={search} /> : <TableSkeleton />}
+      {isError ? (
+        <LoadError what="organizations" />
+      ) : data ? (
+        <OrganizationsTable data={data} search={search} />
+      ) : (
+        <TableSkeleton />
+      )}
     </>
   );
 }

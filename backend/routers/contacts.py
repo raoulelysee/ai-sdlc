@@ -1,6 +1,5 @@
-from fastapi import APIRouter, Depends, Query, Response
+from fastapi import APIRouter, Response
 from sqlalchemy import insert, update
-from sqlalchemy.engine import Engine
 
 from .. import clock
 from ..db import STATUSES, contacts, deals
@@ -9,7 +8,7 @@ from ..schemas import ContactCreate, ContactUpdate
 from ..services import deletes
 from ..services.activities import contact_timeline
 from ..services.records import contact_list, deal_list, organization_list
-from . import RecordId, check_links, engine_of
+from . import EngineDep, RecordId, check_links
 
 router = APIRouter(tags=["contacts"])
 
@@ -24,7 +23,7 @@ def _one(conn, contact_id: int) -> dict:
 
 
 @router.get("/contacts")
-def list_contacts(status: str | None = Query(None), engine: Engine = Depends(engine_of)):
+def list_contacts(engine: EngineDep, status: str | None = None):
     if status is not None and status not in STATUSES:
         raise FieldErrors({"status": "Choose a status"})
     with engine.connect() as conn:
@@ -33,7 +32,7 @@ def list_contacts(status: str | None = Query(None), engine: Engine = Depends(eng
 
 
 @router.post("/contacts", status_code=201)
-def create_contact(body: ContactCreate, engine: Engine = Depends(engine_of)):
+def create_contact(body: ContactCreate, engine: EngineDep):
     now = clock.now()
     with engine.begin() as conn:
         values = {k: getattr(body, k) for k in FIELDS}
@@ -43,7 +42,7 @@ def create_contact(body: ContactCreate, engine: Engine = Depends(engine_of)):
 
 
 @router.get("/contacts/{contact_id}")
-def read_contact(contact_id: RecordId, engine: Engine = Depends(engine_of)):
+def read_contact(contact_id: RecordId, engine: EngineDep):
     with engine.connect() as conn:
         contact = _one(conn, contact_id)
         org = organization_list(conn, contact["organization_id"])[0] if contact["organization_id"] else None
@@ -56,7 +55,7 @@ def read_contact(contact_id: RecordId, engine: Engine = Depends(engine_of)):
 
 
 @router.patch("/contacts/{contact_id}")
-def update_contact(contact_id: RecordId, body: ContactUpdate, engine: Engine = Depends(engine_of)):
+def update_contact(contact_id: RecordId, body: ContactUpdate, engine: EngineDep):
     with engine.begin() as conn:
         _one(conn, contact_id)
         values = body.sent()
@@ -69,13 +68,13 @@ def update_contact(contact_id: RecordId, body: ContactUpdate, engine: Engine = D
 
 
 @router.get("/contacts/{contact_id}/delete-impact")
-def contact_delete_impact(contact_id: RecordId, engine: Engine = Depends(engine_of)):
+def contact_delete_impact(contact_id: RecordId, engine: EngineDep):
     with engine.connect() as conn:
         return deletes.contact_impact(conn, contact_id)
 
 
 @router.delete("/contacts/{contact_id}", status_code=204)
-def delete_contact(contact_id: RecordId, engine: Engine = Depends(engine_of)):
+def delete_contact(contact_id: RecordId, engine: EngineDep):
     with engine.begin() as conn:
         deletes.delete_contact(conn, contact_id)
     return Response(status_code=204)

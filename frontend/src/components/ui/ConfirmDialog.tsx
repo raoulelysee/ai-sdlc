@@ -31,7 +31,11 @@ export function ConfirmDialog({
           <Dialog.Description asChild>
             <div>{children}</div>
           </Dialog.Description>
-          {error && <p className="form-error" style={{ marginTop: 14 }}>{error}</p>}
+          {error && (
+            <p className="form-error" style={{ marginTop: 14 }}>
+              {error}
+            </p>
+          )}
           <div className="buttons">
             <button className="btn btn-quiet" onClick={onCancel}>
               Cancel

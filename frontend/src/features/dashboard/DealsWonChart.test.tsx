@@ -40,7 +40,9 @@ test("R8.3 hovering the Sep 2026 bar shows won, lost and revenue", async () => {
 
   // Recharts throttles mouse moves, so the next one shows a moment later.
   hover(surface(container), bandCentre(11), 150);
-  await waitFor(() => expect(screen.getByRole("tooltip")).toHaveTextContent("Nov 2026 · 1 won · 0 lost · $30,000 · so far"));
+  await waitFor(() =>
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Nov 2026 · 1 won · 0 lost · $30,000 · so far"),
+  );
 });
 
 test("R8.3 the tooltip also opens from the keyboard", () => {
@@ -56,7 +58,9 @@ test("R8.3 the tooltip also opens from the keyboard", () => {
 
 test("ticks are whole numbers only", () => {
   const { container } = render(<DealsWonChart points={points} width={WIDTH} />);
-  const ticks = [...container.querySelectorAll(".recharts-yAxis .recharts-cartesian-axis-tick-value")].map((t) => t.textContent);
+  const ticks = [...container.querySelectorAll(".recharts-yAxis .recharts-cartesian-axis-tick-value")].map(
+    (t) => t.textContent,
+  );
   expect(ticks.length).toBeGreaterThan(1);
   for (const t of ticks) expect(Number.isInteger(Number(t))).toBe(true);
 });

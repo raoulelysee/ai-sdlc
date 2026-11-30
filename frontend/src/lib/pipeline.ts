@@ -65,7 +65,10 @@ const byPosition = (a: Deal, b: Deal) => a.position - b.position || a.id - b.id;
 export function columns(deals: Deal[]): Record<StageKey, number[]> {
   const out = Object.fromEntries(STAGES.map((s) => [s.key, [] as Deal[]])) as Record<StageKey, Deal[]>;
   for (const d of deals) out[d.stage].push(d);
-  return Object.fromEntries(STAGES.map((s) => [s.key, out[s.key].sort(byPosition).map((d) => d.id)])) as Record<StageKey, number[]>;
+  return Object.fromEntries(STAGES.map((s) => [s.key, out[s.key].sort(byPosition).map((d) => d.id)])) as Record<
+    StageKey,
+    number[]
+  >;
 }
 
 /** The midpoint rule, the same as backend/services/deals.py. */
@@ -79,7 +82,10 @@ export function positionBetween(before: number | null, after: number | null): nu
 /** The cards just above and just below `id` once it sits at `index` in `columnIds`. */
 export function neighbours(columnIds: number[], id: number): { before_id: number | null; after_id: number | null } {
   const i = columnIds.indexOf(id);
-  return { before_id: i > 0 ? columnIds[i - 1] : null, after_id: i >= 0 && i < columnIds.length - 1 ? columnIds[i + 1] : null };
+  return {
+    before_id: i > 0 ? columnIds[i - 1] : null,
+    after_id: i >= 0 && i < columnIds.length - 1 ? columnIds[i + 1] : null,
+  };
 }
 
 export interface Move {
@@ -91,7 +97,7 @@ export interface Move {
 
 /** What the server will do with a move (R2.2, R2.3, R7.2), applied to the cached list at once (R7.3). */
 export function applyMove(deals: Deal[], move: Move, today: string): Deal[] {
-  const pos = (id: number | null) => (id === null ? null : deals.find((d) => d.id === id)?.position ?? null);
+  const pos = (id: number | null) => (id === null ? null : (deals.find((d) => d.id === id)?.position ?? null));
   let position: number;
   if (move.before_id === null && move.after_id === null) {
     // No visible neighbours (a filter hides the column's cards): the top of the column, as the server does.

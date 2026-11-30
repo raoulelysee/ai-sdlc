@@ -43,8 +43,18 @@ def test_win_rate_no_closed_deals(empty_client):
 def test_monthly_series(client):
     months = _get(client)["months"]
     assert [m["month"] for m in months] == [
-        "2025-12", "2026-01", "2026-02", "2026-03", "2026-04", "2026-05",
-        "2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11",
+        "2025-12",
+        "2026-01",
+        "2026-02",
+        "2026-03",
+        "2026-04",
+        "2026-05",
+        "2026-06",
+        "2026-07",
+        "2026-08",
+        "2026-09",
+        "2026-10",
+        "2026-11",
     ]
     revenue = {m["month"]: m["revenue"] for m in months}
     assert revenue == {**{m["month"]: 0 for m in months}, "2025-12": 7000, "2026-10": 12000, "2026-11": 30000}
@@ -88,10 +98,15 @@ def test_recent_activity(client):
     recent = _get(client)["recent"]
     assert [a["id"] for a in recent] == [ACT[k] for k in ("F4", "F3", "F2", "F1", "S1", "N1", "F5")]
     for i in range(13):
-        client.post("/api/activities", json={
-            "type": "note", "description": f"Note {i}", "contact_id": 4,
-            "occurred_at": f"2026-11-17T{8 + i % 10:02d}:{i:02d}",
-        })
+        client.post(
+            "/api/activities",
+            json={
+                "type": "note",
+                "description": f"Note {i}",
+                "contact_id": 4,
+                "occurred_at": f"2026-11-17T{8 + i % 10:02d}:{i:02d}",
+            },
+        )
     recent = _get(client)["recent"]
     assert len(recent) == 15  # 20 activities, the 15 newest
     times = [a["occurred_at"] for a in recent]
@@ -122,6 +137,7 @@ def test_matches_plain_count(db_file):
     for _ in range(12):
         months.append((y, m))
         y, m = (y + 1, 1) if m == 12 else (y, m + 1)
+
     def in_window(d):
         return (d["close_date"].year, d["close_date"].month) in months
 
@@ -149,9 +165,11 @@ def test_matches_plain_count(db_file):
 
     open_follow_ups = [a for a in acts if a["follow_up_date"] and not a["done"]]
     assert len(body["follow_ups"]["overdue"]) == sum(1 for a in open_follow_ups if a["follow_up_date"] < today) == 5
-    assert len(body["follow_ups"]["upcoming"]) == sum(
-        1 for a in open_follow_ups if today <= a["follow_up_date"] <= today + timedelta(days=7)
-    ) == 8
+    assert (
+        len(body["follow_ups"]["upcoming"])
+        == sum(1 for a in open_follow_ups if today <= a["follow_up_date"] <= today + timedelta(days=7))
+        == 8
+    )
     newest = sorted(acts, key=lambda a: (a["occurred_at"], a["id"]), reverse=True)[:15]
     assert [a["id"] for a in body["recent"]] == [a["id"] for a in newest]
 
@@ -165,7 +183,12 @@ def test_open_expected_matches_the_board(empty_client):
     client = empty_client
     org = client.post("/api/organizations", json={"name": "Rounding Org"}).json()["id"]
     for value, stage in [(0.01, "proposal"), (0.01, "proposal"), (0.29, "proposal"), (0.03, "qualified"), (5, "won")]:
-        assert client.post("/api/deals", json={"name": "d", "organization_id": org, "stage": stage, "value": value}).status_code == 201
+        assert (
+            client.post(
+                "/api/deals", json={"name": "d", "organization_id": org, "stage": stage, "value": value}
+            ).status_code
+            == 201
+        )
     deals = client.get("/api/deals").json()
     board = round(sum(d["expected"] for d in deals if d["stage"] not in ("won", "lost")), 2)
     figures = client.get("/api/dashboard").json()["open"]

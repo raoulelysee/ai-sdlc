@@ -10,7 +10,7 @@ from pydantic import BaseModel, ConfigDict, field_validator, model_validator
 from .db import STAGES, STATUSES
 from .errors import FIELD_MESSAGES
 
-WEBSITE_RE = re.compile(r"^(https?://)?([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}(:\d+)?(/\S*)?$", re.I)
+WEBSITE_RE = re.compile(r"^(https?://)?([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}(:\d+)?(/\S*)?$", re.IGNORECASE)
 EMAIL_RE = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 
 # Largest id the API accepts: safe as a JavaScript number and as a SQLite integer.
@@ -29,11 +29,11 @@ def _blank(value: Any) -> bool:
 
 
 def clean_text(value: Any) -> str | None:
+    if isinstance(value, str):
+        return value.strip() or None
     if value is None:
         return None
-    if not isinstance(value, str):
-        raise ValueError("Enter text")
-    return value.strip() or None
+    raise ValueError("Enter text")
 
 
 def check_name(value: Any) -> str:
@@ -72,7 +72,7 @@ def check_value_cents(value: Any) -> int:
         raise _msg("value")
     if amount > MAX_VALUE:
         raise ValueError(VALUE_TOO_LARGE)
-    return int((amount * 100).quantize(Decimal("1")))
+    return int((amount * 100).quantize(Decimal(1)))
 
 
 def check_probability(value: Any) -> int | None:
@@ -169,12 +169,15 @@ class _In(BaseModel):
 
 def _v(*fields: str):
     """Shorthand for a 'before' validator."""
+
     def wrap(fn):
         return field_validator(*fields, mode="before")(lambda cls, v: fn(v))
+
     return wrap
 
 
 # Organizations ----------------------------------------------------------------
+
 
 class OrganizationCreate(_In):
     name: Any = None
@@ -202,6 +205,7 @@ class OrganizationUpdate(OrganizationCreate):
 
 
 # Contacts ---------------------------------------------------------------------
+
 
 class ContactCreate(_In):
     name: Any = None
@@ -233,6 +237,7 @@ class ContactUpdate(ContactCreate):
 
 
 # Deals ------------------------------------------------------------------------
+
 
 class DealCreate(_In):
     name: Any = None
@@ -282,6 +287,7 @@ class DealMove(_In):
 
 
 # Activities -------------------------------------------------------------------
+
 
 class ActivityCreate(_In):
     type: Any = None

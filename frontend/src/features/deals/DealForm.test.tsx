@@ -29,7 +29,9 @@ test("checks a field as you leave it", async () => {
 });
 
 test("server errors show under their field", async () => {
-  server.use(http.post("/api/deals", () => HttpResponse.json({ value: "Value is too large for this deal" }, { status: 422 })));
+  server.use(
+    http.post("/api/deals", () => HttpResponse.json({ value: "Value is too large for this deal" }, { status: 422 })),
+  );
   const user = userEvent.setup();
   renderApp(<DealForm initial={{ organization_id: 1 }} onClose={() => {}} />);
   await user.type(screen.getByLabelText("Name"), "Kilo");
@@ -63,5 +65,9 @@ test("editing sends only the changed fields", async () => {
   await user.type(screen.getByLabelText("Value, USD"), "45000");
   await user.click(save());
   await vi.waitFor(() => expect(writes()).toHaveLength(1));
-  expect(requests.find((r) => r.method === "PATCH")).toEqual({ method: "PATCH", path: "/api/deals/3", body: { value: 45000 } });
+  expect(requests.find((r) => r.method === "PATCH")).toEqual({
+    method: "PATCH",
+    path: "/api/deals/3",
+    body: { value: 45000 },
+  });
 });

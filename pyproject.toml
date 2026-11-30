@@ -14,6 +14,9 @@ dependencies = [
 dev = [
     "pytest==8.3.5",
     "httpx==0.28.1",
+    "ruff==0.17.6",
+    "ty==0.0.113",
+    "pytest-cov==7.1.0",
 ]
 
 [tool.uv]
@@ -23,3 +26,17 @@ package = false
 testpaths = ["backend/tests"]
 pythonpath = ["."]
 addopts = "-p no:cacheprovider"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+extend-select = ["I", "C901"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 15
+
+[tool.coverage.run]
+source = ["backend"]
+omit = ["backend/tests/*"]

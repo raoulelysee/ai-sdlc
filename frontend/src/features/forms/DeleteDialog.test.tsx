@@ -25,5 +25,7 @@ test("singular counts and the other record kinds read plainly", () => {
   expect(deleteMessage("contacts", "Priya Shah", { deals: 2, activities: 0, kept_activities: 1 })).toBe(
     "Delete Priya Shah? Their 2 deals will be kept with no main contact. Their 0 activities will be deleted. 1 activity also linked to a deal will stay with the deal.",
   );
-  expect(deleteMessage("deals", "Bravo", { activities: 1, kept_activities: 0 })).toBe("Delete Bravo? Its 1 activity will be deleted.");
+  expect(deleteMessage("deals", "Bravo", { activities: 1, kept_activities: 0 })).toBe(
+    "Delete Bravo? Its 1 activity will be deleted.",
+  );
 });

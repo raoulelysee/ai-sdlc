@@ -15,8 +15,12 @@ export const CardBody = memo(function CardBody({ deal, today }: { deal: Deal; to
         <span className="val">{formatMoney(deal.value)}</span>
         {isOpen(deal.stage) && <span className="pr">{deal.probability}%</span>}
       </div>
-      <div className="t" title={deal.name}>{deal.name}</div>
-      <div className="o" title={who}>{who}</div>
+      <div className="t" title={deal.name}>
+        {deal.name}
+      </div>
+      <div className="o" title={who}>
+        {who}
+      </div>
       <div className="d">
         <span className={late ? "late-date" : undefined}>{formatDate(deal.close_date)}</span>
         {late && <LateTag />}

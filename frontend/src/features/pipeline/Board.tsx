@@ -14,7 +14,13 @@ import {
   type DragOverEvent,
   type DragStartEvent,
 } from "@dnd-kit/core";
-import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { Plus } from "lucide-react";
 import { useVirtualizer } from "@tanstack/react-virtual";
@@ -67,6 +73,8 @@ const SortableCard = memo(function SortableCard({ deal, today }: { deal: Deal; t
       style={{ transform: CSS.Translate.toString(transform), transition, opacity: isDragging ? 0.35 : undefined }}
       {...attributes}
       {...listeners}
+      role="button"
+      tabIndex={0}
       aria-roledescription="deal card"
       aria-label={`${deal.name}, ${formatMoney(deal.value)}`}
       onClick={() => navigate(`/deals/${deal.id}`)}
@@ -79,6 +87,26 @@ const SortableCard = memo(function SortableCard({ deal, today }: { deal: Deal; t
     </div>
   );
 });
+
+/** The cards a column mounts: all of them, or only those in view once the column is long. */
+function useColumnRows(ids: number[]) {
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const virtual = ids.length >= VIRTUAL_FROM;
+  const virtualizer = useVirtualizer({
+    count: virtual ? ids.length : 0,
+    getScrollElement: () => scrollRef.current,
+    estimateSize: () => CARD_SLOT,
+    overscan: 6,
+    getItemKey: (i) => ids[i],
+  });
+  const items = virtualizer.getVirtualItems();
+  const rows = virtual
+    ? items.map((item) => ({ id: ids[item.index], index: item.index }))
+    : ids.map((id, index) => ({ id, index }));
+  const top = virtual && items.length ? items[0].start : 0;
+  const bottom = virtual && items.length ? virtualizer.getTotalSize() - items[items.length - 1].end : 0;
+  return { scrollRef, virtual, virtualizer, rows, top, bottom };
+}
 
 function Column({
   stage,
@@ -97,21 +125,13 @@ function Column({
 }) {
   const forms = useForms();
   const { setNodeRef } = useDroppable({ id: `${COLUMN_PREFIX}${stage.key}` });
-  const scrollRef = useRef<HTMLDivElement | null>(null);
-  const virtual = ids.length >= VIRTUAL_FROM;
-  const virtualizer = useVirtualizer({
-    count: virtual ? ids.length : 0,
-    getScrollElement: () => scrollRef.current,
-    estimateSize: () => CARD_SLOT,
-    overscan: 6,
-    getItemKey: (i) => ids[i],
-  });
-  const items = virtualizer.getVirtualItems();
-  const rows = virtual ? items.map((item) => ({ id: ids[item.index], index: item.index })) : ids.map((id, index) => ({ id, index }));
-  const top = virtual && items.length ? items[0].start : 0;
-  const bottom = virtual && items.length ? virtualizer.getTotalSize() - items[items.length - 1].end : 0;
+  const { scrollRef, virtual, virtualizer, rows, top, bottom } = useColumnRows(ids);
   return (
-    <section className={`col${stage.open ? "" : " closed"}`} aria-label={stage.name} data-testid={`column-${stage.key}`}>
+    <section
+      className={`col${stage.open ? "" : " closed"}`}
+      aria-label={stage.name}
+      data-testid={`column-${stage.key}`}
+    >
       {/* Header filled with the stage colour; every header has the same height (closed stages keep an empty bar slot). */}
       <div className={`ch panel ch-${stage.key}`}>
         <div className="n">
@@ -119,11 +139,17 @@ function Column({
           <span className="c" aria-label={`${totals.count} deals`}>
             {totals.count}
           </span>
-          <button className="plus" aria-label={`Add a deal at ${stage.name}`} onClick={() => forms.openDeal(undefined, { stage: stage.key })}>
+          <button
+            className="plus"
+            aria-label={`Add a deal at ${stage.name}`}
+            onClick={() => forms.openDeal(undefined, { stage: stage.key })}
+          >
             <Plus className="ico" aria-hidden="true" />
           </button>
         </div>
-        <div className="v" data-testid={`value-${stage.key}`}>{formatMoney(totals.value)}</div>
+        <div className="v" data-testid={`value-${stage.key}`}>
+          {formatMoney(totals.value)}
+        </div>
         <div className="e">
           {stage.open ? (
             <>
@@ -151,7 +177,13 @@ function Column({
           {rows.map(({ id, index }) => {
             const deal = byId.get(id);
             return deal ? (
-              <div role="listitem" key={id} data-index={index} ref={virtual ? virtualizer.measureElement : undefined} className="slot">
+              <div
+                role="listitem"
+                key={id}
+                data-index={index}
+                ref={virtual ? virtualizer.measureElement : undefined}
+                className="slot"
+              >
                 <SortableCard deal={deal} today={today} />
               </div>
             ) : null;
@@ -210,7 +242,11 @@ export function Board({
     const index = overIndex >= 0 ? overIndex : target.length;
     setDragging({
       ...dragging,
-      columns: { ...c, [from]: c[from].filter((x) => x !== id), [to]: [...target.slice(0, index), id, ...target.slice(index)] },
+      columns: {
+        ...c,
+        [from]: c[from].filter((x) => x !== id),
+        [to]: [...target.slice(0, index), id, ...target.slice(index)],
+      },
     });
   }
 
@@ -244,7 +280,15 @@ export function Board({
     >
       <div className="board">
         {STAGES.map((s) => (
-          <Column key={s.key} stage={s} ids={cols[s.key]} byId={byId} totals={totals[s.key]} maxOpenValue={maxOpenValue} today={today} />
+          <Column
+            key={s.key}
+            stage={s}
+            ids={cols[s.key]}
+            byId={byId}
+            totals={totals[s.key]}
+            maxOpenValue={maxOpenValue}
+            today={today}
+          />
         ))}
       </div>
       <DragOverlay dropAnimation={null}>

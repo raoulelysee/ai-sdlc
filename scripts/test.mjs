@@ -1,5 +1,7 @@
 // npm test: Vitest, then pytest, then Playwright. Exits non-zero if any of them fails.
 // `npm test -- --perf` also runs the performance suite (large data, slower).
+// `npm test -- --no-e2e` runs only the unit tests (used by npm run check:quick).
+// Unit tests fail below 80% coverage (lines, statements, functions and branches for Vitest; lines for pytest).
 // Other arguments go to Playwright, e.g. `npm test -- --grep "pipeline"`.
 import { spawn } from "node:child_process";
 import { dirname, join } from "node:path";
@@ -8,7 +10,8 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
 const withPerf = args.includes("--perf");
-const extra = args.filter((a) => a !== "--perf").join(" ");
+const withE2e = !args.includes("--no-e2e");
+const extra = args.filter((a) => a !== "--perf" && a !== "--no-e2e").join(" ");
 
 const plain = (text) => text.replace(/\x1b\[[0-9;]*m/g, "");
 
@@ -32,10 +35,12 @@ function playwrightCounts(out) {
 }
 
 const suites = [
-  { name: "Frontend unit tests (Vitest)", command: "npm test -w frontend", counts: vitestCounts },
-  { name: "Backend unit tests (pytest)", command: "uv run pytest", counts: pytestCounts },
-  { name: "End-to-end tests (Playwright)", command: `npx playwright test --project=e2e ${extra}`.trim(), counts: playwrightCounts },
+  { name: "Frontend unit tests (Vitest)", command: "npm test -w frontend -- --coverage", counts: vitestCounts },
+  { name: "Backend unit tests (pytest)", command: "uv run pytest --cov --cov-report=term --cov-fail-under=80", counts: pytestCounts },
 ];
+if (withE2e) {
+  suites.push({ name: "End-to-end tests (Playwright)", command: `npx playwright test --project=e2e ${extra}`.trim(), counts: playwrightCounts });
+}
 if (withPerf) {
   suites.push({ name: "Performance tests (Playwright, large data)", command: "npx playwright test --project=perf", counts: playwrightCounts });
 }

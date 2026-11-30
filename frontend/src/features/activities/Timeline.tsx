@@ -62,9 +62,17 @@ export function Timeline({ activities, label = "Timeline" }: { activities: Activ
                 </div>
                 <div className="tl-text">{a.description}</div>
                 <div className="tl-links muted">
-                  {a.contact_id && <Link className="link" to={`/contacts/${a.contact_id}`}>{a.contact_name}</Link>}
+                  {a.contact_id && (
+                    <Link className="link" to={`/contacts/${a.contact_id}`}>
+                      {a.contact_name}
+                    </Link>
+                  )}
                   {a.contact_id && a.deal_id && " · "}
-                  {a.deal_id && <Link className="link" to={`/deals/${a.deal_id}`}>{a.deal_name}</Link>}
+                  {a.deal_id && (
+                    <Link className="link" to={`/deals/${a.deal_id}`}>
+                      {a.deal_name}
+                    </Link>
+                  )}
                 </div>
                 {a.follow_up_date && (
                   <div className={`tl-follow${overdue ? " overdue" : ""}`}>
@@ -72,7 +80,8 @@ export function Timeline({ activities, label = "Timeline" }: { activities: Activ
                       <span className="tag tag-done">Done</span>
                     ) : (
                       <span>
-                        Follow up <span className="mono">{formatDate(a.follow_up_date)}</span> · {dueText(a.follow_up_date, today)}
+                        Follow up <span className="mono">{formatDate(a.follow_up_date)}</span> ·{" "}
+                        {dueText(a.follow_up_date, today)}
                       </span>
                     )}
                   </div>
@@ -86,10 +95,20 @@ export function Timeline({ activities, label = "Timeline" }: { activities: Activ
                       Mark done
                     </button>
                   )}
-                  <button type="button" className="icon-btn" aria-label={`Edit ${a.description}`} onClick={() => forms.openActivity(a)}>
+                  <button
+                    type="button"
+                    className="icon-btn"
+                    aria-label={`Edit ${a.description}`}
+                    onClick={() => forms.openActivity(a)}
+                  >
                     <Pencil className="ico" aria-hidden="true" />
                   </button>
-                  <button type="button" className="icon-btn danger" aria-label={`Delete ${a.description}`} onClick={() => setDeleting(a)}>
+                  <button
+                    type="button"
+                    className="icon-btn danger"
+                    aria-label={`Delete ${a.description}`}
+                    onClick={() => setDeleting(a)}
+                  >
                     <Trash2 className="ico" aria-hidden="true" />
                   </button>
                 </div>
@@ -106,7 +125,9 @@ export function Timeline({ activities, label = "Timeline" }: { activities: Activ
           onConfirm={confirmDelete}
           onCancel={() => setDeleting(null)}
         >
-          <p>Delete this {ACTIVITY_LABEL[deleting.type].toLowerCase()}, "{deleting.description}"? This can't be undone.</p>
+          <p>
+            Delete this {ACTIVITY_LABEL[deleting.type].toLowerCase()}, "{deleting.description}"? This can't be undone.
+          </p>
         </ConfirmDialog>
       )}
     </>

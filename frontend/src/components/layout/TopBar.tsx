@@ -16,7 +16,10 @@ export function TopBar() {
   return (
     <header className="top panel">
       <div className="brand">
-        <div className="mark" aria-hidden="true">A</div>Accountable
+        <div className="mark" aria-hidden="true">
+          A
+        </div>
+        Accountable
       </div>
       <nav className="tabs" aria-label="Sections">
         {TABS.map(({ to, label, icon: Icon, end }) => (

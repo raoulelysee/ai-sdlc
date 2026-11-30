@@ -1,6 +1,7 @@
 """Every dashboard figure, as SQL aggregates (R8). `today` is the browser's local date."""
 
 from datetime import date
+from typing import TypedDict
 
 from sqlalchemy import and_, case, func, select
 from sqlalchemy.engine import Connection
@@ -8,6 +9,21 @@ from sqlalchemy.engine import Connection
 from ..db import OPEN_STAGES, deals
 from .activities import follow_up_groups, recent
 from .stages import dollars, expected_cents_sql
+
+
+class MonthFigures(TypedDict):
+    month: str
+    revenue: float
+    won: int
+    lost: int
+
+
+class StageFigures(TypedDict):
+    stage: str
+    count: int
+    value: float
+    expected: float
+    share: int
 
 
 def month_window(today: date) -> list[tuple[int, int]]:
@@ -45,15 +61,17 @@ def dashboard(conn: Connection, today: date) -> dict:
         .group_by(month_key)
     ).mappings()
     by_month = {r["month"]: r for r in rows}
-    series = []
+    series: list[MonthFigures] = []
     for year, month in months:
         r = by_month.get(f"{year:04d}-{month:02d}")
-        series.append({
-            "month": f"{year:04d}-{month:02d}",
-            "revenue": dollars(r["revenue"] if r else 0),
-            "won": int(r["won"]) if r else 0,
-            "lost": int(r["lost"]) if r else 0,
-        })
+        series.append(
+            {
+                "month": f"{year:04d}-{month:02d}",
+                "revenue": dollars(r["revenue"] if r else 0),
+                "won": int(r["won"]) if r else 0,
+                "lost": int(r["lost"]) if r else 0,
+            }
+        )
 
     won = sum(m["won"] for m in series)
     lost = sum(m["lost"] for m in series)
@@ -73,17 +91,19 @@ def dashboard(conn: Connection, today: date) -> dict:
     by_stage = {r["stage"]: r for r in stage_rows}
     open_value = sum(r["value"] for r in by_stage.values())
     open_expected = sum(r["expected"] for r in by_stage.values())
-    stages = []
+    stages: list[StageFigures] = []
     for stage in OPEN_STAGES:
         r = by_stage.get(stage)
         value = r["value"] if r else 0
-        stages.append({
-            "stage": stage,
-            "count": r["count"] if r else 0,
-            "value": dollars(value),
-            "expected": dollars(r["expected"] if r else 0),
-            "share": round(100 * value / open_value) if open_value else 0,
-        })
+        stages.append(
+            {
+                "stage": stage,
+                "count": r["count"] if r else 0,
+                "value": dollars(value),
+                "expected": dollars(r["expected"] if r else 0),
+                "share": round(100 * value / open_value) if open_value else 0,
+            }
+        )
     late = conn.execute(
         select(func.count()).where(deals.c.stage.in_(OPEN_STAGES), deals.c.close_date < today)
     ).scalar_one()

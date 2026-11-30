@@ -34,14 +34,24 @@ const trimmed = (v: unknown) => (typeof v === "string" ? v.trim() : v);
 const blankToUndefined = (v: unknown) => (isBlank(v) ? undefined : trimmed(v));
 const toNumber = (v: unknown) => (typeof v === "string" ? (v.trim() === "" ? undefined : Number(v)) : v);
 
-const name = z.preprocess(trimmed, z.string({ required_error: MESSAGES.name, invalid_type_error: MESSAGES.name }).min(1, MESSAGES.name));
+const name = z.preprocess(
+  trimmed,
+  z.string({ required_error: MESSAGES.name, invalid_type_error: MESSAGES.name }).min(1, MESSAGES.name),
+);
 const optionalText = z.preprocess(blankToUndefined, z.string().optional());
 const website = z.preprocess(blankToUndefined, z.string().regex(WEBSITE_RE, MESSAGES.website).optional());
 const email = z.preprocess(blankToUndefined, z.string().regex(EMAIL_RE, MESSAGES.email).optional());
 const optionalDate = z.preprocess(blankToUndefined, z.string().regex(DATE_RE, MESSAGES.date).optional());
 
 const id = (message: string) =>
-  z.preprocess(toNumber, z.number({ required_error: message, invalid_type_error: message }).int(message).positive(message).max(MAX_ID, message));
+  z.preprocess(
+    toNumber,
+    z
+      .number({ required_error: message, invalid_type_error: message })
+      .int(message)
+      .positive(message)
+      .max(MAX_ID, message),
+  );
 const optionalId = z.preprocess(
   (v) => (isBlank(v) ? undefined : toNumber(v)),
   z.number().int().positive().max(MAX_ID).optional(),
@@ -49,7 +59,11 @@ const optionalId = z.preprocess(
 
 const value = z.preprocess(
   (v) => (isBlank(v) ? 0 : toNumber(v)),
-  z.number({ invalid_type_error: MESSAGES.value }).finite(MESSAGES.value).min(0, MESSAGES.value).max(MAX_VALUE, MESSAGES.valueTooLarge),
+  z
+    .number({ invalid_type_error: MESSAGES.value })
+    .finite(MESSAGES.value)
+    .min(0, MESSAGES.value)
+    .max(MAX_VALUE, MESSAGES.valueTooLarge),
 );
 const probability = z.preprocess(
   (v) => (isBlank(v) ? undefined : toNumber(v)),
@@ -94,12 +108,10 @@ export const dealSchema = z.object({
 export const activitySchema = z.object({
   type: z.string({ required_error: MESSAGES.type }).superRefine((v, ctx) => {
     if (v === "stage_change") ctx.addIssue({ code: z.ZodIssueCode.custom, message: MESSAGES.stageChange });
-    else if (!["note", "call", "email"].includes(v)) ctx.addIssue({ code: z.ZodIssueCode.custom, message: MESSAGES.type });
+    else if (!["note", "call", "email"].includes(v))
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: MESSAGES.type });
   }),
-  description: z.preprocess(
-    trimmed,
-    z.string({ required_error: MESSAGES.description }).min(1, MESSAGES.description),
-  ),
+  description: z.preprocess(trimmed, z.string({ required_error: MESSAGES.description }).min(1, MESSAGES.description)),
   occurred_at: z.preprocess(blankToUndefined, z.string().optional()),
   follow_up_date: optionalDate,
   contact_id: optionalId,
